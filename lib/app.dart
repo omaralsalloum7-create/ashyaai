@@ -16,7 +16,11 @@ import 'package:ashyaai/presentation/screens/admin/admin_dashboard_screen.dart';
 import 'package:ashyaai/presentation/screens/admin/admin_login_screen.dart';
 import 'package:ashyaai/presentation/screens/auth/otp_screen.dart';
 import 'package:ashyaai/presentation/screens/auth/phone_input_screen.dart';
+import 'package:ashyaai/presentation/screens/chat/chat_list_screen.dart';
 import 'package:ashyaai/presentation/screens/home/home_screen.dart';
+import 'package:ashyaai/presentation/screens/main_scaffold.dart';
+import 'package:ashyaai/presentation/screens/profile/profile_screen.dart';
+import 'package:ashyaai/presentation/screens/search/search_screen.dart';
 
 // ─── مفتاح التنقل العام ───────────────────────────────────────────────────────
 final GlobalKey<NavigatorState> _rootNavigatorKey =
@@ -67,10 +71,47 @@ GoRouter buildRouter(AuthCubit authCubit, AdminCubit adminCubit) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/',
-        name: 'home',
-        builder: (_, __) => const HomeScreen(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            MainScaffold(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/',
+                name: 'home',
+                builder: (_, __) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/search',
+                name: 'search',
+                builder: (_, __) => const SearchScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/chat',
+                name: 'chat',
+                builder: (_, __) => const ChatListScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                name: 'profile',
+                builder: (_, __) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: '/auth/phone',
