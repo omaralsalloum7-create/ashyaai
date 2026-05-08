@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:ashyaai/core/constants/app_colors.dart';
@@ -279,6 +280,11 @@ class _AshyaaiAppState extends State<AshyaaiApp> {
           debugShowCheckedModeBanner: false,
           routerConfig: _router,
           locale: const Locale('ar'),
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: const [Locale('ar')],
           builder: (context, child) {
             return Directionality(

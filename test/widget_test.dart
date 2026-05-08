@@ -9,7 +9,7 @@ import 'package:ashyaai/presentation/widgets/syrian_flag_widget.dart';
 
 // ─── Fake HomeCubit لعزل الاختبارات عن Firebase ─────────────────────────────
 class _FakeHomeCubit extends Cubit<HomeState> implements HomeCubit {
-  _FakeHomeCubit(HomeState initialState) : super(initialState);
+  _FakeHomeCubit(super.initialState);
 
   @override
   Future<void> loadProducts({bool forceRefresh = false}) async {}

@@ -85,8 +85,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
             icon: const Icon(Icons.delete_forever_rounded,
                 color: Colors.white, size: 18),
-            label:
-                Text('حذف نهائي', style: GoogleFonts.cairo(color: Colors.white)),
+            label: Text('حذف نهائي',
+                style: GoogleFonts.cairo(color: Colors.white)),
           ),
         ],
       ),
@@ -286,16 +286,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     );
   }
 
-  Widget _statCard(
-      String label, String value, IconData icon, Color iconColor) {
+  Widget _statCard(String label, String value, IconData icon, Color iconColor) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-              color: Colors.white.withValues(alpha: 0.12), width: 1),
+          border:
+              Border.all(color: Colors.white.withValues(alpha: 0.12), width: 1),
         ),
         child: Column(
           children: [
@@ -505,8 +504,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   ),
                 ),
                 selected: isSelected,
-                onSelected: (_) =>
-                    ctx.read<AdminCubit>().filterAds(status: s),
+                onSelected: (_) => ctx.read<AdminCubit>().filterAds(status: s),
                 selectedColor: selectedColor,
                 backgroundColor: Colors.white,
                 checkmarkColor: Colors.white,
@@ -639,16 +637,20 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         Text(
                           '${SyrianGovernorates.emojiFor(ad.governorate)} ${ad.governorate}',
                           style: GoogleFonts.cairo(
-                              fontSize: 11, color: Colors.grey[500]),
+                            fontSize: 11,
+                            color: Colors.grey[500],
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Icon(Icons.category_outlined,
                             size: 12, color: Colors.grey[400]),
                         const SizedBox(width: 2),
                         Text(
-                          ad.category,
+                          ad.category.name,
                           style: GoogleFonts.cairo(
-                              fontSize: 11, color: Colors.grey[500]),
+                            fontSize: 11,
+                            color: Colors.grey[500],
+                          ),
                         ),
                       ],
                     ),
@@ -676,9 +678,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ad.isActive
                             ? Icons.toggle_on_rounded
                             : Icons.toggle_off_rounded,
-                        color: ad.isActive
-                            ? AppColors.success
-                            : Colors.grey[400],
+                        color:
+                            ad.isActive ? AppColors.success : Colors.grey[400],
                         size: 30,
                       ),
                       tooltip: ad.isActive ? 'تعطيل' : 'تفعيل',
