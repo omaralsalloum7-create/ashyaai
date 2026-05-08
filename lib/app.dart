@@ -1,0 +1,262 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:ashyaai/core/constants/app_colors.dart';
+import 'package:ashyaai/data/repositories/product_repository.dart';
+import 'package:ashyaai/presentation/cubits/add_ad_cubit.dart';
+import 'package:ashyaai/presentation/cubits/admin_cubit.dart';
+import 'package:ashyaai/presentation/cubits/admin_state.dart';
+import 'package:ashyaai/presentation/cubits/auth_cubit.dart';
+import 'package:ashyaai/presentation/cubits/home_cubit.dart';
+import 'package:ashyaai/presentation/screens/add_ad/add_ad_screen.dart';
+import 'package:ashyaai/presentation/screens/admin/admin_ad_detail_screen.dart';
+import 'package:ashyaai/presentation/screens/admin/admin_dashboard_screen.dart';
+import 'package:ashyaai/presentation/screens/admin/admin_login_screen.dart';
+import 'package:ashyaai/presentation/screens/auth/otp_screen.dart';
+import 'package:ashyaai/presentation/screens/auth/phone_input_screen.dart';
+import 'package:ashyaai/presentation/screens/home/home_screen.dart';
+
+// ─── مفتاح التنقل العام ───────────────────────────────────────────────────────
+final GlobalKey<NavigatorState> _rootNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'root');
+
+// ─── محوّل Stream → Listenable لـ GoRouter ───────────────────────────────────
+class GoRouterRefreshStream extends ChangeNotifier {
+  late final StreamSubscription<dynamic> _subscription;
+
+  GoRouterRefreshStream(Stream<dynamic> stream) {
+    _subscription = stream.asBroadcastStream().listen(
+          (_) => notifyListeners(),
+        );
+  }
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+}
+
+// ─── بناء الـ Router ──────────────────────────────────────────────────────────
+GoRouter buildRouter(AuthCubit authCubit, AdminCubit adminCubit) {
+  return GoRouter(
+    navigatorKey: _rootNavigatorKey,
+    initialLocation: '/',
+    refreshListenable: Listenable.merge([
+      GoRouterRefreshStream(authCubit.stream),
+      GoRouterRefreshStream(adminCubit.stream),
+    ]),
+    redirect: (context, state) {
+      final location = state.matchedLocation;
+      final isAdminAuthenticated = adminCubit.state is AdminLoaded;
+      final isProtectedAdminRoute =
+          location.startsWith('/admin') && location != '/admin/login';
+      final isAdminLoginRoute = location == '/admin/login';
+
+      if (isProtectedAdminRoute && !isAdminAuthenticated) {
+        final redirectParam = Uri.encodeComponent(location);
+        return '/admin/login?redirect_to=$redirectParam';
+      }
+
+      if (isAdminLoginRoute && isAdminAuthenticated) {
+        return '/admin';
+      }
+
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/',
+        name: 'home',
+        builder: (_, __) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: '/auth/phone',
+        name: 'phone_input',
+        builder: (_, __) => const PhoneInputScreen(),
+      ),
+      GoRoute(
+        path: '/auth/otp',
+        name: 'otp',
+        builder: (context, state) {
+          final phone = state.uri.queryParameters['phone'];
+          final vid = state.uri.queryParameters['vid'];
+
+          if (phone == null || phone.isEmpty || vid == null || vid.isEmpty) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _rootNavigatorKey.currentContext?.goNamed('phone_input');
+            });
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          return OtpScreen(phoneNumber: phone, verificationId: vid);
+        },
+      ),
+      GoRoute(
+        path: '/add-ad',
+        name: 'add_ad',
+        builder: (context, __) => BlocProvider<AddAdCubit>(
+          create: (ctx) => AddAdCubit(ctx.read<ProductRepository>()),
+          child: const AddAdScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/admin/login',
+        name: 'admin_login',
+        builder: (_, __) => const AdminLoginScreen(),
+      ),
+      GoRoute(
+        path: '/admin',
+        name: 'admin_dashboard',
+        builder: (_, __) => const AdminDashboardScreen(),
+        routes: [
+          GoRoute(
+            path: 'ad/:id',
+            name: 'admin_ad_detail',
+            builder: (context, state) {
+              final adId = state.pathParameters['id'];
+
+              if (adId == null || adId.isEmpty) {
+                return _RouteErrorScreen(
+                  message: 'المعرّف المرجعي للإعلان مفقود.',
+                  onRetry: () => context.goNamed('admin_dashboard'),
+                );
+              }
+
+              return AdminAdDetailScreen(adId: adId);
+            },
+          ),
+        ],
+      ),
+    ],
+    errorBuilder: (context, state) => _RouteErrorScreen(
+      message: 'الصفحة غير موجودة: ${state.matchedLocation}',
+      onRetry: () => context.goNamed('home'),
+    ),
+  );
+}
+
+// ─── شاشة خطأ التنقل ─────────────────────────────────────────────────────────
+class _RouteErrorScreen extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+
+  const _RouteErrorScreen({
+    required this.message,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('خطأ في التوجيه')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.broken_image_outlined,
+                size: 80,
+                color: Colors.redAccent,
+              ),
+              const SizedBox(height: 24),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 16),
+              ),
+              const SizedBox(height: 32),
+              ElevatedButton.icon(
+                icon: const Icon(Icons.home_rounded),
+                label: const Text('العودة للرئيسية'),
+                onPressed: onRetry,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Widget الجذري ───────────────────────────────────────────────────────────
+class AshyaaiApp extends StatefulWidget {
+  const AshyaaiApp({super.key});
+
+  @override
+  State<AshyaaiApp> createState() => _AshyaaiAppState();
+}
+
+class _AshyaaiAppState extends State<AshyaaiApp> {
+  late final ProductRepository _productRepository;
+  late final GoRouter _router;
+  late final AuthCubit _authCubit;
+  late final AdminCubit _adminCubit;
+
+  @override
+  void initState() {
+    super.initState();
+    _productRepository = ProductRepository();
+    _authCubit = AuthCubit();
+    _adminCubit = AdminCubit(_productRepository);
+    _router = buildRouter(_authCubit, _adminCubit);
+  }
+
+  @override
+  void dispose() {
+    _router.dispose();
+    _authCubit.close();
+    _adminCubit.close();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<ProductRepository>.value(
+          value: _productRepository,
+        ),
+      ],
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<HomeCubit>(
+            create: (ctx) =>
+                HomeCubit(ctx.read<ProductRepository>())..loadProducts(),
+          ),
+          BlocProvider<AuthCubit>.value(value: _authCubit),
+          BlocProvider<AdminCubit>.value(value: _adminCubit),
+        ],
+        child: MaterialApp.router(
+          title: 'أشيائي',
+          debugShowCheckedModeBanner: false,
+          routerConfig: _router,
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar')],
+          builder: (context, child) {
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          theme: ThemeData(
+            primaryColor: AppColors.primary,
+            scaffoldBackgroundColor: const Color(0xFFF5F5F5),
+            useMaterial3: true,
+            fontFamily: 'Cairo',
+            appBarTheme: const AppBarTheme(
+              centerTitle: true,
+              elevation: 0,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

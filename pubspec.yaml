@@ -1,0 +1,54 @@
+name: ashyaai
+description: أشيائي — سوق إلكتروني سوري
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Firebase
+  firebase_core: ^3.2.0
+  firebase_auth: ^5.1.0
+  cloud_firestore: ^5.2.0
+  firebase_storage: ^12.1.0
+
+  # State Management
+  flutter_bloc: ^8.1.6
+  equatable: ^2.0.5
+
+  # Navigation
+  go_router: ^14.2.0
+
+  # Image
+  image_picker: ^1.1.2
+  flutter_image_compress: ^2.3.0
+  cached_network_image: ^3.3.1
+
+  # Auth
+  google_sign_in: ^6.2.1
+
+  # Utils
+  url_launcher: ^6.3.0
+
+  # UI
+  shimmer: ^3.0.0
+  lottie: ^3.1.2
+  google_fonts: ^6.2.1
+  flutter_localizations:
+    sdk: flutter
+
+  # Ads
+  google_mobile_ads: ^5.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  fake_cloud_firestore: ^3.0.0
+
+flutter:
+  uses-material-design: true
