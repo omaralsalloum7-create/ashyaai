@@ -22,25 +22,26 @@ class MainScaffold extends StatelessWidget {
         bottomNavigationBar: NavigationBar(
           selectedIndex: navigationShell.currentIndex,
           onDestinationSelected: _onTap,
-          destinations: const [
+          indicatorColor: const Color(0xFFF97316).withValues(alpha: 0.2),
+          destinations: [
             NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
+              icon: Icon(Icons.home_outlined, color: Colors.grey[600]),
+              selectedIcon: const Icon(Icons.home, color: Color(0xFFF97316)),
               label: 'الرئيسية',
             ),
             NavigationDestination(
-              icon: Icon(Icons.search_outlined),
-              selectedIcon: Icon(Icons.search),
+              icon: Icon(Icons.search_outlined, color: Colors.grey[600]),
+              selectedIcon: const Icon(Icons.search, color: Color(0xFFF97316)),
               label: 'بحث',
             ),
             NavigationDestination(
-              icon: Icon(Icons.chat_bubble_outline_rounded),
-              selectedIcon: Icon(Icons.chat_bubble_rounded),
+              icon: Icon(Icons.chat_bubble_outline_rounded, color: Colors.grey[600]),
+              selectedIcon: const Icon(Icons.chat_bubble_rounded, color: Color(0xFFF97316)),
               label: 'الدردشة',
             ),
             NavigationDestination(
-              icon: Icon(Icons.person_outline_rounded),
-              selectedIcon: Icon(Icons.person),
+              icon: Icon(Icons.person_outline_rounded, color: Colors.grey[600]),
+              selectedIcon: const Icon(Icons.person, color: Color(0xFFF97316)),
               label: 'حسابي',
             ),
           ],
