@@ -326,6 +326,11 @@ class _AshyaaiAppState extends State<AshyaaiApp> {
               centerTitle: true,
               elevation: 0,
             ),
+            bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+              selectedItemColor: AppColors.darkAccent,
+              selectedIconTheme: IconThemeData(color: Color(0xFFF97316)),
+              unselectedItemColor: AppColors.darkTextSecondary,
+            ),
           ),
         ),
       ),
