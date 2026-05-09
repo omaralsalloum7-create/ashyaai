@@ -41,7 +41,7 @@ class _AshyaaiDesignedHomeState extends State<AshyaaiDesignedHome>
       'price': 125000,
       'location': 'دمشق',
       'distance': '3 كم',
-      'image': 'https://picsum.photos/400?image=1050',
+      'image': '',
       'seller': {'name': 'أحمد', 'avatar': 'https://i.pravatar.cc/100?img=1', 'verified': true},
       'rating': 4.5,
       'condition': 'مستعمل'
@@ -52,7 +52,7 @@ class _AshyaaiDesignedHomeState extends State<AshyaaiDesignedHome>
       'price': 22000,
       'location': 'حلب',
       'distance': '12 كم',
-      'image': 'https://picsum.photos/400?image=1060',
+      'image': '',
       'seller': {'name': 'سارة', 'avatar': 'https://i.pravatar.cc/100?img=2', 'verified': false},
       'rating': 4.0,
       'condition': 'جديد'
@@ -63,7 +63,7 @@ class _AshyaaiDesignedHomeState extends State<AshyaaiDesignedHome>
       'price': 68000,
       'location': 'السويداء',
       'distance': '7 كم',
-      'image': 'https://picsum.photos/400?image=1070',
+      'image': '',
       'seller': {'name': 'مجد', 'avatar': 'https://i.pravatar.cc/100?img=3', 'verified': true},
       'rating': 4.8,
       'condition': 'مستعمل'
@@ -74,7 +74,7 @@ class _AshyaaiDesignedHomeState extends State<AshyaaiDesignedHome>
       'price': 30000,
       'location': 'حماة',
       'distance': '20 كم',
-      'image': 'https://picsum.photos/400?image=1080',
+      'image': '',
       'seller': {'name': 'ليلى', 'avatar': 'https://i.pravatar.cc/100?img=4', 'verified': false},
       'rating': 4.2,
       'condition': 'جديد'
@@ -85,7 +85,7 @@ class _AshyaaiDesignedHomeState extends State<AshyaaiDesignedHome>
       'price': 47000,
       'location': 'اللاذقية',
       'distance': '4 كم',
-      'image': 'https://picsum.photos/400?image=1090',
+      'image': '',
       'seller': {'name': 'خالد', 'avatar': 'https://i.pravatar.cc/100?img=5', 'verified': true},
       'rating': 4.6,
       'condition': 'مستعمل'
@@ -96,7 +96,7 @@ class _AshyaaiDesignedHomeState extends State<AshyaaiDesignedHome>
       'price': 15000,
       'location': 'درعا',
       'distance': '9 كم',
-      'image': 'https://picsum.photos/400?image=1100',
+      'image': '',
       'seller': {'name': 'نهى', 'avatar': 'https://i.pravatar.cc/100?img=6', 'verified': false},
       'rating': 4.1,
       'condition': 'جديد'
@@ -329,7 +329,15 @@ class _AshyaaiDesignedHomeState extends State<AshyaaiDesignedHome>
                   children: [
                     AspectRatio(
                       aspectRatio: 1,
-                      child: ClipRRect(borderRadius: const BorderRadius.vertical(top: Radius.circular(12)), child: Image.network(ad['image'] as String, fit: BoxFit.cover)),
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                        child: (ad['image'] as String).isEmpty
+                            ? Container(
+                                color: AppColors.darkCard,
+                                child: const Center(child: Icon(Icons.all_inbox_outlined, color: Colors.white70, size: 36)),
+                              )
+                            : Image.network(ad['image'] as String, fit: BoxFit.cover),
+                      ),
                     ),
                     Positioned(right: 8, top: 8, child: CircleAvatar(backgroundColor: Colors.black45, child: Icon(Icons.favorite_border, color: Colors.white))),
                     Positioned(left: 8, top: 8, child: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: AppColors.darkAccent, borderRadius: BorderRadius.circular(8)), child: Text(ad['condition'] as String, style: const TextStyle(color: Colors.white, fontSize: 12)))),
@@ -409,7 +417,7 @@ class _AshyaaiDesignedHomeState extends State<AshyaaiDesignedHome>
                         const SizedBox(height: 8),
                         Expanded(
                           child: GridView.builder(
-                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 0.68, crossAxisSpacing: 12, mainAxisSpacing: 12),
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 0.72, crossAxisSpacing: 12, mainAxisSpacing: 12),
                             itemCount: ads.length,
                             itemBuilder: (context, i) => _buildAdCard(ads[i], i),
                           ),
@@ -422,23 +430,15 @@ class _AshyaaiDesignedHomeState extends State<AshyaaiDesignedHome>
             ],
           ),
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: _openAddModal,
-          backgroundColor: AppColors.darkAccent,
-          label: const Text('أضف إعلان +'),
+        floatingActionButton: Padding(
+          padding: const EdgeInsets.only(bottom: kBottomNavigationBarHeight + 16),
+          child: FloatingActionButton.extended(
+            onPressed: _openAddModal,
+            backgroundColor: AppColors.darkAccent,
+            label: const Text('أضف إعلان +'),
+          ),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
-        bottomNavigationBar: BottomNavigationBar(
-          backgroundColor: AppColors.darkCard,
-          selectedItemColor: AppColors.darkAccent,
-          unselectedItemColor: AppColors.darkTextSecondary,
-          items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.home_filled), label: 'الرئيسية'),
-            BottomNavigationBarItem(icon: Icon(Icons.search), label: 'بحث'),
-            BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_outline), label: 'دردشة'),
-            BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'حسابي'),
-          ],
-        ),
       ),
     );
   }
