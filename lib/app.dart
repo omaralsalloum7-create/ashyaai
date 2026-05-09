@@ -34,8 +34,8 @@ class GoRouterRefreshStream extends ChangeNotifier {
 
   GoRouterRefreshStream(Stream<dynamic> stream) {
     _subscription = stream.listen(
-          (_) => notifyListeners(),
-        );
+      (_) => notifyListeners(),
+    );
   }
 
   @override
@@ -83,7 +83,7 @@ GoRouter buildRouter({
               GoRoute(
                 path: '/',
                 name: 'home',
-                    builder: (_, __) => const AshyaaiDesignedHome(),
+                builder: (_, __) => const AshyaaiDesignedHome(),
               ),
             ],
           ),
