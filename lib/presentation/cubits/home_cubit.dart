@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../core/utils/error_handler.dart';
 import '../../data/models/product_model.dart';
 import '../../data/repositories/product_repository.dart';
 import 'home_state.dart';
@@ -25,7 +26,8 @@ class HomeCubit extends Cubit<HomeState> {
       _emitFiltered(lastDoc: lastDoc, hasMore: products.length >= 10);
     } catch (e) {
       if (isClosed) return;
-      emit(HomeError('فشل في تحميل البيانات: ${e.toString()}'));
+      final failure = ErrorHandler.handle(e);
+      emit(HomeError(failure.message, errorCode: failure.code));
     }
   }
 
@@ -71,7 +73,8 @@ class HomeCubit extends Cubit<HomeState> {
       // We set paginationError to show feedback in the UI.
       addError(e);
       if (state is HomeLoaded) {
-        emit((state as HomeLoaded).copyWith(paginationError: e.toString()));
+        final failure = ErrorHandler.handle(e);
+        emit((state as HomeLoaded).copyWith(paginationError: failure.message));
       }
     } finally {
       _isLoadingMore = false;
@@ -118,7 +121,9 @@ class HomeCubit extends Cubit<HomeState> {
         hasMore: products.length >= 10,
       );
     } catch (e) {
-      emit(HomeError('فشل الفلترة: ${e.toString()}'));
+      if (isClosed) return;
+      final failure = ErrorHandler.handle(e);
+      emit(HomeError(failure.message, errorCode: failure.code));
     }
   }
 
@@ -145,7 +150,9 @@ class HomeCubit extends Cubit<HomeState> {
         hasMore: products.length >= 10,
       );
     } catch (e) {
-      emit(HomeError('فشل الفلترة: ${e.toString()}'));
+      if (isClosed) return;
+      final failure = ErrorHandler.handle(e);
+      emit(HomeError(failure.message, errorCode: failure.code));
     }
   }
 
@@ -159,6 +166,7 @@ class HomeCubit extends Cubit<HomeState> {
     if (isClosed) return;
 
     var filtered = _allProducts;
+    final query = searchQuery.trim().toLowerCase();
 
     if (selectedGovernorate != 'الكل') {
       filtered =
@@ -173,12 +181,11 @@ class HomeCubit extends Cubit<HomeState> {
     // المنتجات المميزة تتبع الفلترة حسب المحافظة والفئة، ولكن ليس البحث النصي
     final featured = filtered.where((p) => p.isFeatured).toList();
 
-    if (searchQuery.trim().isNotEmpty) {
-      final q = searchQuery.trim().toLowerCase();
+    if (query.isNotEmpty) {
       filtered = filtered
           .where((p) =>
-              p.title.toLowerCase().contains(q) ||
-              p.description.toLowerCase().contains(q))
+              p.title.toLowerCase().contains(query) ||
+              p.description.toLowerCase().contains(query))
           .toList();
     }
 

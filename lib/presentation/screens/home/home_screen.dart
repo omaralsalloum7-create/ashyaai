@@ -87,6 +87,7 @@ class _HomeBody extends StatelessWidget {
         if (state is HomeError) {
           return _ErrorView(
             message: state.message,
+            errorCode: state.errorCode,
             onRetry: () => context.read<HomeCubit>().loadProducts(),
           );
         }
@@ -123,6 +124,9 @@ class _LoadedView extends StatelessWidget {
           // فلتر المحافظات
           SliverToBoxAdapter(child: _GovernoratesFilter(state: state)),
 
+          // فلتر الفئات
+          SliverToBoxAdapter(child: _CategoriesFilter(state: state)),
+
           // المنتجات المميزة
           if (state.featured.isNotEmpty) ...[
             const SliverToBoxAdapter(child: _SectionTitle(title: 'مميزة')),
@@ -136,24 +140,56 @@ class _LoadedView extends StatelessWidget {
           if (state.products.isEmpty)
             const SliverToBoxAdapter(child: _EmptyState())
           else
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              sliver: SliverGrid(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.72,
-                ),
-                delegate: SliverChildBuilderDelegate(
-                  (_, i) => _ProductCard(product: state.products[i]),
-                  childCount: state.products.length,
-                ),
-              ),
-            ),
+            _ResponsiveProductGrid(products: state.products),
 
           const SliverToBoxAdapter(child: SizedBox(height: 80)),
         ],
+      ),
+    );
+  }
+}
+
+// ─── Responsive Product Grid ──────────────────────────────────────────────────
+
+class _ResponsiveProductGrid extends StatelessWidget {
+  final List<ProductModel> products;
+
+  const _ResponsiveProductGrid({required this.products});
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      sliver: SliverLayoutBuilder(
+        builder: (context, constraints) {
+          final double width = constraints.crossAxisExtent;
+          int crossAxisCount = 2;
+          double aspectRatio = 0.72;
+
+          if (width > 1200) {
+            crossAxisCount = 5;
+            aspectRatio = 0.85;
+          } else if (width > 900) {
+            crossAxisCount = 4;
+            aspectRatio = 0.8;
+          } else if (width > 600) {
+            crossAxisCount = 3;
+            aspectRatio = 0.75;
+          }
+
+          return SliverGrid(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: crossAxisCount,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: aspectRatio,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (_, i) => _ProductCard(product: products[i]),
+              childCount: products.length,
+            ),
+          );
+        },
       ),
     );
   }
@@ -257,6 +293,59 @@ class _GovernoratesFilter extends StatelessWidget {
             onSelected: (_) => context
                 .read<HomeCubit>()
                 .filterByGovernorate(gov['name']!),
+            selectedColor: AppColors.accent,
+            backgroundColor: Colors.white,
+            checkmarkColor: Colors.white,
+            showCheckmark: false,
+            side: BorderSide(
+              color: isSelected
+                  ? AppColors.accent
+                  : AppColors.primary.withValues(alpha: 0.15),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ─── Categories Filter ────────────────────────────────────────────────────────
+
+class _CategoriesFilter extends StatelessWidget {
+  final HomeLoaded state;
+
+  const _CategoriesFilter({required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 40,
+      margin: const EdgeInsets.only(top: 8),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        itemCount: ProductCategory.values.length + 1,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (_, i) {
+          final isAll = i == 0;
+          final category = isAll ? null : ProductCategory.values[i - 1];
+          final label = isAll ? 'الكل' : category!.label;
+          final emoji = isAll ? '🏷️' : category!.emoji;
+          final isSelected = state.selectedCategory == label;
+
+          return FilterChip(
+            label: Text(
+              '$emoji $label',
+              style: TextStyle(
+                fontSize: 12,
+                color: isSelected ? Colors.white : AppColors.primary,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+            selected: isSelected,
+            onSelected: (_) =>
+                context.read<HomeCubit>().filterByCategory(label),
             selectedColor: AppColors.accent,
             backgroundColor: Colors.white,
             checkmarkColor: Colors.white,
@@ -541,24 +630,39 @@ class _EmptyState extends StatelessWidget {
 
 class _ErrorView extends StatelessWidget {
   final String message;
+  final String? errorCode;
   final VoidCallback onRetry;
 
-  const _ErrorView({required this.message, required this.onRetry});
+  const _ErrorView({
+    required this.message,
+    this.errorCode,
+    required this.onRetry,
+  });
 
   @override
   Widget build(BuildContext context) {
+    // تحديد الأيقونة بناءً على كود الخطأ أو محتوى الرسالة كخيار احتياطي
+    final bool isDatabaseError = errorCode == 'failed-precondition' ||
+        errorCode == 'permission-denied' ||
+        message.contains('فهرس') ||
+        message.contains('قاعدة');
+    
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.wifi_off_rounded, size: 64, color: AppColors.error),
+            Icon(
+              isDatabaseError ? Icons.storage_rounded : Icons.wifi_off_rounded,
+              size: 64,
+              color: AppColors.error,
+            ),
             const SizedBox(height: 16),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+              style: TextStyle(fontSize: 14, color: Colors.grey[600], height: 1.5),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
@@ -566,6 +670,7 @@ class _ErrorView extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.accent,
                 foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               ),
               icon: const Icon(Icons.refresh_rounded),
               label: const Text('إعادة المحاولة'),

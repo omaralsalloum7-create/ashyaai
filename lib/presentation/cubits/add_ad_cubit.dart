@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -80,18 +78,24 @@ class AddAdCubit extends Cubit<AddAdState> {
       for (int i = 0; i < _images.length; i++) {
         emit(AddAdUploading((i / _images.length)));
 
-        final file = File(_images[i].path);
-        final compressed = await ImageCompressor.compressImage(file);
+        final xFile = _images[i];
+        final compressed = await ImageCompressor.compressXFile(xFile);
 
         final ref = storageRef.child('ads/$adId/image_$i.jpg');
         UploadTask task;
+
         if (compressed != null) {
           task = ref.putData(
             compressed,
             SettableMetadata(contentType: 'image/jpeg'),
           );
         } else {
-          task = ref.putFile(file);
+          // إذا فشل الضغط، نرفع الملف الأصلي كـ bytes (متوافق مع الويب)
+          final originalBytes = await xFile.readAsBytes();
+          task = ref.putData(
+            originalBytes,
+            SettableMetadata(contentType: 'image/jpeg'),
+          );
         }
 
         final snapshot = await task;

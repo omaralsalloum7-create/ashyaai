@@ -22,17 +22,11 @@ class ImageCompressor {
     }
   }
 
-  /// ضغط صورة من XFile (image_picker)
+  /// ضغط صورة من XFile (متوافق مع الويب والجوال)
   static Future<Uint8List?> compressXFile(XFile file) async {
     try {
-      final result = await FlutterImageCompress.compressWithFile(
-        file.path,
-        quality: 85,
-        minWidth: 800,
-        minHeight: 600,
-        keepExif: false,
-      );
-      return result;
+      final bytes = await file.readAsBytes();
+      return await compressBytes(bytes);
     } catch (e) {
       return null;
     }

@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// Test host representing the 4 tabs:
 /// HomeScreen, SearchScreen, ChatListScreen, ProfileScreen.
 class _TabbedHost extends StatefulWidget {
-  const _TabbedHost({super.key});
+  const _TabbedHost();
 
   @override
   State<_TabbedHost> createState() => _TabbedHostState();

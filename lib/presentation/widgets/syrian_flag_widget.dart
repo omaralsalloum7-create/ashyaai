@@ -31,10 +31,10 @@ class _SyrianFlagWidgetState extends State<SyrianFlagWidget>
   late Animation<double> _waveAnimation;
   late Animation<double> _fadeIn;
 
-  static const Color _green = Color(0xFF007A3D);
+  static const Color _red = Color(0xFFCE1126);
   static const Color _white = Color(0xFFFFFFFF);
   static const Color _black = Color(0xFF000000);
-  static const Color _red = Color(0xFFCE1126);
+  static const Color _green = Color(0xFF007A3D);
 
   @override
   void initState() {
@@ -127,7 +127,7 @@ class _SyrianFlagWidgetState extends State<SyrianFlagWidget>
   Widget _buildStripes(double w, double h) {
     return Column(
       children: [
-        Expanded(child: Container(color: _green, width: w)),
+        Expanded(child: Container(color: _red, width: w)),
         Expanded(child: Container(color: _white, width: w)),
         Expanded(child: Container(color: _black, width: w)),
       ],
@@ -142,23 +142,23 @@ class _SyrianFlagWidgetState extends State<SyrianFlagWidget>
 
     return Stack(
       children: [
-        // نجمة يسرى
+        // نجمة يمنى
         Positioned(
-          left: w * 0.28 - halfStar,
+          left: w * 0.25 - halfStar,
           top: starY - halfStar,
-          child: Icon(Icons.star, color: _red, size: starSize),
+          child: Icon(Icons.star, color: _green, size: starSize),
         ),
         // نجمة وسطى
         Positioned(
-          left: w * 0.50 - halfStar,
+          left: w * 0.5 - halfStar,
           top: starY - halfStar,
-          child: Icon(Icons.star, color: _red, size: starSize),
+          child: Icon(Icons.star, color: _green, size: starSize),
         ),
-        // نجمة يمنى
+        // نجمة يسرى
         Positioned(
-          left: w * 0.72 - halfStar,
+          left: w * 0.75 - halfStar,
           top: starY - halfStar,
-          child: Icon(Icons.star, color: _red, size: starSize),
+          child: Icon(Icons.star, color: _green, size: starSize),
         ),
       ],
     );

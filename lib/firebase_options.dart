@@ -24,11 +24,12 @@ class DefaultFirebaseOptions {
   // Your web app's Firebase configuration
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: 'AIzaSyCVFI7cUQz491rgwJdXnVkeCDbjrunQZgU',
-    appId: '1:158913704400:web:8a8750df951b8d6bec9d5',
+    appId: '1:158913704400:web:ashyaae_web_app',
     messagingSenderId: '158913704400',
     projectId: 'ashyaae',
     authDomain: 'ashyaae.firebaseapp.com',
     storageBucket: 'ashyaae.firebasestorage.app',
+    iosClientId: '936394522745-345i2h0i4nda8ian5qgngbh5jouabdgj.apps.googleusercontent.com',
     measurementId: 'G-2NV0ZXYPZP',
   );
 

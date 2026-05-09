@@ -265,55 +265,62 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             'نظرة عامة',
             style: GoogleFonts.cairo(color: Colors.white70, fontSize: 13),
           ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              _statCard('الكل', stats.totalAds.toString(),
-                  Icons.inventory_2_outlined, Colors.white),
-              const SizedBox(width: 10),
-              _statCard('نشطة', stats.activeAds.toString(),
-                  Icons.check_circle_outline_rounded, AppColors.success),
-              const SizedBox(width: 10),
-              _statCard('معطلة', stats.inactiveAds.toString(),
-                  Icons.block_rounded, AppColors.error),
-              const SizedBox(width: 10),
-              _statCard('مستخدمون', stats.totalUsers.toString(),
-                  Icons.people_alt_outlined, AppColors.gold),
-            ],
-          ),
+          const SizedBox(height: 12),
+          LayoutBuilder(builder: (context, constraints) {
+            final isWide = constraints.maxWidth > 600;
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                _statCard('الكل', stats.totalAds.toString(),
+                    Icons.inventory_2_outlined, Colors.white, isWide),
+                _statCard(
+                    'نشطة',
+                    stats.activeAds.toString(),
+                    Icons.check_circle_outline_rounded,
+                    AppColors.success,
+                    isWide),
+                _statCard('معطلة', stats.inactiveAds.toString(),
+                    Icons.block_rounded, AppColors.error, isWide),
+                _statCard('مستخدمون', stats.totalUsers.toString(),
+                    Icons.people_alt_outlined, AppColors.gold, isWide),
+              ],
+            );
+          }),
         ],
       ),
     );
   }
 
-  Widget _statCard(String label, String value, IconData icon, Color iconColor) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(14),
-          border:
-              Border.all(color: Colors.white.withValues(alpha: 0.12), width: 1),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: iconColor, size: 22),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: GoogleFonts.cairo(
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
-              ),
+  Widget _statCard(
+      String label, String value, IconData icon, Color iconColor, bool isWide) {
+    return Container(
+      width: isWide ? 140 : (MediaQuery.of(context).size.width - 42) / 2,
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border:
+            Border.all(color: Colors.white.withValues(alpha: 0.12), width: 1),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: iconColor, size: 22),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: GoogleFonts.cairo(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: Colors.white,
             ),
-            Text(
-              label,
-              style: GoogleFonts.cairo(fontSize: 10, color: Colors.white60),
-            ),
-          ],
-        ),
+          ),
+          Text(
+            label,
+            style: GoogleFonts.cairo(fontSize: 10, color: Colors.white60),
+          ),
+        ],
       ),
     );
   }
@@ -567,13 +574,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                               Container(color: Colors.grey[100]),
                           errorWidget: (_, __, ___) => Container(
                             color: Colors.grey[100],
-                            child: const Icon(Icons.image_outlined,
+                            child: const Icon(Icons.image_not_supported,
                                 color: Colors.grey),
                           ),
                         )
                       : Container(
                           color: Colors.grey[100],
-                          child: const Icon(Icons.image_outlined,
+                          child: const Icon(Icons.image_not_supported,
                               color: Colors.grey),
                         ),
                 ),
@@ -642,8 +649,25 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Icon(Icons.category_outlined,
-                            size: 12, color: Colors.grey[400]),
+                        Icon(
+                          Icons.category_outlined,
+                          size: 12,
+                          color: Colors.grey[400],
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          ad.category.name,
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            color: Colors.grey[500],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(
+                          Icons.category_outlined,
+                          size: 12,
+                          color: Colors.grey[400],
+                        ),
                         const SizedBox(width: 2),
                         Text(
                           ad.category.name,

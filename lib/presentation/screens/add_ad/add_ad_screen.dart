@@ -1,5 +1,6 @@
-import 'dart:io';
+import 'dart:io' as io;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -381,12 +382,19 @@ class _AddAdScreenState extends State<AddAdScreen> {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: Image.file(
-            File(path),
-            width: 90,
-            height: 90,
-            fit: BoxFit.cover,
-          ),
+          child: kIsWeb
+              ? Image.network(
+                  path,
+                  width: 90,
+                  height: 90,
+                  fit: BoxFit.cover,
+                )
+              : Image.file(
+                  io.File(path),
+                  width: 90,
+                  height: 90,
+                  fit: BoxFit.cover,
+                ),
         ),
         PositionedDirectional(
           top: 4,

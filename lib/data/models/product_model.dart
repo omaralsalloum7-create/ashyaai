@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 
 enum ProductCondition {
   brandNew,
+  likeNew,
   used;
 
   static ProductCondition fromLabel(String label) {
@@ -19,6 +20,8 @@ enum ProductCondition {
     switch (this) {
       case ProductCondition.brandNew:
         return 'جديد';
+      case ProductCondition.likeNew:
+        return 'شبه جديد';
       case ProductCondition.used:
         return 'مستعمل';
     }
@@ -31,6 +34,8 @@ enum ProductCategory {
   realEstate,
   fashion,
   home,
+  phones,
+  sports,
   other;
 
   static ProductCategory fromLabel(String label) {
@@ -52,9 +57,13 @@ enum ProductCategory {
       case ProductCategory.realEstate:
         return 'عقارات';
       case ProductCategory.fashion:
-        return 'أزياء';
+        return 'ملابس';
       case ProductCategory.home:
-        return 'منزل';
+        return 'أثاث';
+      case ProductCategory.phones:
+        return 'هواتف';
+      case ProductCategory.sports:
+        return 'رياضة';
       case ProductCategory.other:
         return 'أخرى';
     }
@@ -71,7 +80,11 @@ enum ProductCategory {
       case ProductCategory.fashion:
         return '👕';
       case ProductCategory.home:
-        return '🛋️';
+        return '🪑';
+      case ProductCategory.phones:
+        return '📱';
+      case ProductCategory.sports:
+        return '⚽';
       case ProductCategory.other:
         return '📦';
     }

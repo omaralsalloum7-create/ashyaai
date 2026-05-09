@@ -1,17 +1,2 @@
 ﻿Analyzing ashyaai...                                            
-
-warning - A value for optional parameter 'key' isn't ever given - lib\presentation\screens\profile\profile_screen.dart:248:11 - unused_element_parameter
-   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\presentation\screens\search\search_screen.dart:92:53 - deprecated_member_use
-   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\presentation\screens\search\search_screen.dart:98:53 - deprecated_member_use
-   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\presentation\screens\search\search_screen.dart:194:49 - deprecated_member_use
-   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\presentation\screens\search\search_screen.dart:242:51 - deprecated_member_use
-   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\presentation\screens\search\search_screen.dart:268:51 - deprecated_member_use
-warning - The class 'DocumentSnapshot' shouldn't be extended, mixed in, or implemented because it's sealed - test\data\models\product_model_test.dart:7:1 - subtype_of_sealed_class
-
-flutter : 7 issues found. (ran in 4.9s)
-At line:1 char:1
-+ flutter analyze --no-fatal-infos 2>&1 | Out-File -Encoding utf8 analy ...
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (7 issues found. (ran in 4.9s):String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+No issues found! (ran in 4.4s)

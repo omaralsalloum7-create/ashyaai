@@ -32,7 +32,7 @@ class GoRouterRefreshStream extends ChangeNotifier {
   late final StreamSubscription<dynamic> _subscription;
 
   GoRouterRefreshStream(Stream<dynamic> stream) {
-    _subscription = stream.asBroadcastStream().listen(
+    _subscription = stream.listen(
           (_) => notifyListeners(),
         );
   }
@@ -45,14 +45,15 @@ class GoRouterRefreshStream extends ChangeNotifier {
 }
 
 // ─── بناء الـ Router ──────────────────────────────────────────────────────────
-GoRouter buildRouter(AuthCubit authCubit, AdminCubit adminCubit) {
+GoRouter buildRouter({
+  required AuthCubit authCubit,
+  required AdminCubit adminCubit,
+  required Listenable refreshListenable,
+}) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/',
-    refreshListenable: Listenable.merge([
-      GoRouterRefreshStream(authCubit.stream),
-      GoRouterRefreshStream(adminCubit.stream),
-    ]),
+    refreshListenable: refreshListenable,
     redirect: (context, state) {
       final location = state.matchedLocation;
       final isAdminAuthenticated = adminCubit.state is AdminLoaded;
@@ -240,6 +241,9 @@ class _AshyaaiAppState extends State<AshyaaiApp> {
   late final GoRouter _router;
   late final AuthCubit _authCubit;
   late final AdminCubit _adminCubit;
+  late final Listenable _refreshListenable;
+  late final GoRouterRefreshStream _authRefresh;
+  late final GoRouterRefreshStream _adminRefresh;
 
   @override
   void initState() {
@@ -247,12 +251,23 @@ class _AshyaaiAppState extends State<AshyaaiApp> {
     _productRepository = ProductRepository();
     _authCubit = AuthCubit();
     _adminCubit = AdminCubit(_productRepository);
-    _router = buildRouter(_authCubit, _adminCubit);
+
+    _authRefresh = GoRouterRefreshStream(_authCubit.stream);
+    _adminRefresh = GoRouterRefreshStream(_adminCubit.stream);
+    _refreshListenable = Listenable.merge([_authRefresh, _adminRefresh]);
+
+    _router = buildRouter(
+      authCubit: _authCubit,
+      adminCubit: _adminCubit,
+      refreshListenable: _refreshListenable,
+    );
   }
 
   @override
   void dispose() {
     _router.dispose();
+    _authRefresh.dispose();
+    _adminRefresh.dispose();
     _authCubit.close();
     _adminCubit.close();
     super.dispose();

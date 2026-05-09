@@ -1,0 +1,48 @@
+﻿00:00 +0: loading C:/Users/Lenovo/Downloads/ashyaai/test/data/models/product_model_test.dart
+00:00 +0: C:/Users/Lenovo/Downloads/ashyaai/test/data/models/product_model_test.dart: Enums ÔÇö Unit Tests ProductCondition: fromLabel ┘èÏ╣┘èÏ» Ïº┘ä┘é┘è┘àÏ® Ïº┘äÏÁÏ¡┘èÏ¡Ï® Ïú┘ê Ïº┘äÏº┘üÏ¬Ï▒ÏºÏÂ┘èÏ®
+00:00 +1: C:/Users/Lenovo/Downloads/ashyaai/test/data/models/product_model_test.dart: Enums ÔÇö Unit Tests ProductCategory: ┘à┘å Ïº┘ä┘à┘üÏ¬Ï▒ÏÂ Ïú┘å ┘èÏ╣┘èÏ» Ïº┘äÏ▒┘àÏ▓ Ïº┘äÏ¬Ï╣Ï¿┘èÏ▒┘è Ïº┘äÏÁÏ¡┘èÏ¡
+00:00 +2: C:/Users/Lenovo/Downloads/ashyaai/test/data/models/product_model_test.dart: ProductModel ÔÇö Formatting Tests formattedPrice: ┘è┘åÏ│┘é Ïº┘ä┘à┘äÏº┘è┘è┘å Ï¿Ï┤┘â┘ä ÏÁÏ¡┘èÏ¡ (Ïú┘âÏ¿Ï▒ ┘à┘å 1,000,000)
+00:00 +3: C:/Users/Lenovo/Downloads/ashyaai/test/data/models/product_model_test.dart: ProductModel ÔÇö Formatting Tests formattedPrice: ┘è┘åÏ│┘é Ïº┘äÏó┘äÏº┘ü Ï¿Ï┤┘â┘ä ÏÁÏ¡┘èÏ¡ (Ïú┘âÏ¿Ï▒ ┘à┘å 1,000)
+00:00 +4: C:/Users/Lenovo/Downloads/ashyaai/test/data/models/product_model_test.dart: ProductModel ÔÇö Formatting Tests formattedPrice: ┘äÏº ┘èÏ¼Ï¿ Ïú┘å ┘è┘éÏ▒Ï¿ Ïº┘ä┘é┘è┘à Ïº┘ä┘àÏ¬┘êÏ│ÏÀÏ® ┘ä┘äÏú┘ä┘ü Ï¿Ï┤┘â┘ä Ï«ÏºÏÀÏª (┘àÏ½┘ä 1500)
+00:00 +5: C:/Users/Lenovo/Downloads/ashyaai/test/data/models/product_model_test.dart: ProductModel ÔÇö Formatting Tests formattedPrice: ┘èÏ╣Ï▒ÏÂ Ïº┘äÏ│Ï╣Ï▒ ┘âÏº┘à┘äÏº┘ï ÏÑÏ░Ïº ┘âÏº┘å Ïú┘é┘ä ┘à┘å 1,000
+00:00 +6: C:/Users/Lenovo/Downloads/ashyaai/test/data/models/product_model_test.dart: ProductModel ÔÇö Formatting Tests firstImage: ┘èÏ╣┘èÏ» Ïº┘äÏÁ┘êÏ▒Ï® Ïº┘äÏú┘ê┘ä┘ë Ïú┘ê null ÏÑÏ░Ïº ┘âÏº┘åÏ¬ Ïº┘ä┘éÏºÏª┘àÏ® ┘üÏºÏ▒Ï║Ï®
+00:00 +7: C:/Users/Lenovo/Downloads/ashyaai/test/data/models/product_model_test.dart: ProductModel ÔÇö Serialization (Firestore) fromFirestore: ┘èÏ»Ï╣┘à Ïº┘äÏúÏ│┘àÏºÏí Ïº┘äÏ¿Ï»┘è┘äÏ® ┘ä┘äÏ¡┘é┘ê┘ä (Backwards Compatibility)
+00:00 +8: C:/Users/Lenovo/Downloads/ashyaai/test/data/models/product_model_test.dart: ProductModel ÔÇö Serialization (Firestore) fromFirestore: ┘èÏ»Ï╣┘à ┘å┘àÏÀ camelCase (┘ä┘äÏ▒Ï¼┘êÏ╣ ┘ä┘äÏ«┘ä┘ü)
+00:00 +9: C:/Users/Lenovo/Downloads/ashyaai/test/data/models/product_model_test.dart: ProductModel ÔÇö Serialization (Firestore) fromFirestore: handles minimal data correctly
+00:00 +10: C:/Users/Lenovo/Downloads/ashyaai/test/data/models/product_model_test.dart: ProductModel ÔÇö Serialization (Firestore) toMap: ┘èÏ¡┘ê┘ä Ïº┘ä┘âÏºÏª┘å ÏÑ┘ä┘ë Ï«Ï▒┘èÏÀÏ® Ï¿┘èÏº┘åÏºÏ¬ ┘àÏÀÏºÏ¿┘éÏ® ┘ä┘ç┘è┘â┘ä Firestore Ïº┘ä┘àÏ╣Ï¬┘àÏ»
+00:00 +11: C:/Users/Lenovo/Downloads/ashyaai/test/data/models/product_model_test.dart: ProductModel ÔÇö Object Methods copyWith: ┘è┘é┘ê┘à Ï¿Ï¬Ï¡Ï»┘èÏ½ Ïº┘äÏ¡┘é┘ê┘ä Ïº┘ä┘àÏ¡Ï»Ï»Ï® ┘ü┘éÏÀ ┘ê┘èÏ¡Ïº┘üÏ© Ï╣┘ä┘ë Ïº┘äÏ¿Ïº┘é┘è
+00:00 +12: C:/Users/Lenovo/Downloads/ashyaai/test/data/models/product_model_test.dart: ProductModel ÔÇö Object Methods Equality: ┘âÏºÏª┘åÏº┘å Ï¿┘å┘üÏ│ Ïº┘äÏ¿┘èÏº┘åÏºÏ¬ ┘èÏ╣Ï¬Ï¿Ï▒Ïº┘å ┘àÏ¬Ï│Ïº┘ê┘è┘è┘å
+00:00 +13: C:/Users/Lenovo/Downloads/ashyaai/test/data/models/product_model_test.dart: ProductModel ÔÇö Object Methods Equality: ┘âÏºÏª┘åÏº┘å Ï¿Ï¿┘èÏº┘åÏºÏ¬ ┘àÏ«Ï¬┘ä┘üÏ® Ï║┘èÏ▒ ┘àÏ¬Ï│Ïº┘ê┘è┘è┘å Ï¡Ï¬┘ë ┘ä┘ê Ï¬Ï│Ïº┘ê┘ë Ïº┘ä┘Ç ID
+00:00 +14: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +15: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +16: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +17: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +18: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +19: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +20: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +21: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +22: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +23: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +24: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +25: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +26: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +27: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +28: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +29: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:00 +30: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar MaterialLocalizations should be available in widget tree
+00:01 +31: C:/Users/Lenovo/Downloads/ashyaai/test/widget_test.dart: SyrianFlagWidget ÔÇö widget tests ┘è┘ÅÏ▒Ï│┘Ä┘à Ï¿Ï»┘ê┘å ÏúÏ«ÏÀÏºÏí Ï¿Ïº┘äÏúÏ¿Ï╣ÏºÏ» Ïº┘äÏº┘üÏ¬Ï▒ÏºÏÂ┘èÏ®
+00:01 +32: C:/Users/Lenovo/Downloads/ashyaai/test/widget_test.dart: SyrianFlagWidget ÔÇö widget tests ┘è┘ÅÏ▒Ï│┘Ä┘à Ï¿Ï»┘ê┘å ÏúÏ«ÏÀÏºÏí Ï¿Ïº┘äÏúÏ¿Ï╣ÏºÏ» Ïº┘äÏº┘üÏ¬Ï▒ÏºÏÂ┘èÏ®
+00:01 +33: C:/Users/Lenovo/Downloads/ashyaai/test/widget_test.dart: SyrianFlagWidget ÔÇö widget tests ┘è┘ÅÏ▒Ï│┘Ä┘à Ï¿Ï»┘ê┘å ÏúÏ«ÏÀÏºÏí Ï¿Ïº┘äÏúÏ¿Ï╣ÏºÏ» Ïº┘äÏº┘üÏ¬Ï▒ÏºÏÂ┘èÏ®
+00:01 +34: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar switching between the four tabs works correctly
+00:01 +35: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar switching between the four tabs works correctly
+00:01 +36: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar switching between the four tabs works correctly
+00:01 +37: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar switching between the four tabs works correctly
+00:01 +38: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar switching between the four tabs works correctly
+00:01 +39: C:/Users/Lenovo/Downloads/ashyaai/test/widget_test.dart: HomeScreen ÔÇö widget tests (Fake Cubit) Ï¡Ïº┘äÏ® Loading: ┘äÏº Ï¬┘êÏ¼Ï» ÏúÏ«ÏÀÏºÏí ┘ü┘è Ïº┘äÏ┤Ï¼Ï▒Ï®
+00:01 +40: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar Negative case: building BottomNavigationBar outside MaterialApp throws
+00:01 +41: C:/Users/Lenovo/Downloads/ashyaai/test/widget_test.dart: HomeScreen ÔÇö widget tests (Fake Cubit) Ï¡Ïº┘äÏ® Error: ┘äÏº Ï¬┘êÏ¼Ï» ÏúÏ«ÏÀÏºÏí ┘ü┘è Ïº┘äÏ┤Ï¼Ï▒Ï®
+00:01 +42: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar works with Android target surface simulation
+00:01 +43: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar works with Android target surface simulation
+00:01 +44: C:/Users/Lenovo/Downloads/ashyaai/test/widget_test.dart: HomeScreen ÔÇö widget tests (Fake Cubit) Ï¡Ïº┘äÏ® Loaded ┘àÏ╣ Ï¿┘èÏº┘åÏºÏ¬: ┘äÏº Ï¬┘êÏ¼Ï» ÏúÏ«ÏÀÏºÏí ┘ü┘è Ïº┘äÏ┤Ï¼Ï▒Ï®
+00:01 +45: C:/Users/Lenovo/Downloads/ashyaai/test/localization/navigation_localization_test.dart: Localization + BottomNavigationBar works with iOS target surface simulation
+00:01 +46: All tests passed!

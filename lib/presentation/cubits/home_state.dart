@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:equatable/equatable.dart';
+
 import '../../data/models/product_model.dart';
 
 abstract class HomeState extends Equatable {
@@ -81,9 +82,10 @@ class HomeLoaded extends HomeState {
 
 class HomeError extends HomeState {
   final String message;
+  final String? errorCode;
 
-  const HomeError(this.message);
+  const HomeError(this.message, {this.errorCode});
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, errorCode];
 }

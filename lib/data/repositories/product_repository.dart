@@ -7,11 +7,12 @@ class ProductRepository {
   final FirebaseFirestore _firestore;
 
   // ذاكرة مؤقتة بسيطة للصفحة الأولى
-  final Map<String, (List<ProductModel>, DocumentSnapshot?, DateTime)> _cache = {};
+  final Map<String, (List<ProductModel>, DocumentSnapshot?, DateTime)> _cache =
+      {};
   static const _cacheDuration = Duration(minutes: 5);
 
   ProductRepository({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+    : _firestore = firestore ?? FirebaseFirestore.instance;
 
   /// جلب الإعلانات النشطة مع دعم التنقل (Pagination) والفلترة
   Future<(List<ProductModel>, DocumentSnapshot?)> getProducts({
@@ -25,26 +26,28 @@ class ProductRepository {
       final cacheKey = '${governorate ?? 'all'}_${category ?? 'all'}';
 
       // استخدام الكاش فقط للصفحة الأولى وعند عدم طلب تحديث إجباري
-      if (!forceRefresh && lastDocument == null && _cache.containsKey(cacheKey)) {
+      if (!forceRefresh &&
+          lastDocument == null &&
+          _cache.containsKey(cacheKey)) {
         final (cachedData, cachedDoc, timestamp) = _cache[cacheKey]!;
         if (DateTime.now().difference(timestamp) < _cacheDuration) {
           return (cachedData, cachedDoc);
         }
       }
 
-      var query = _firestore.collection('ads').where(
-            Filter.or(
-              Filter('is_active', isEqualTo: true),
-              Filter('isActive', isEqualTo: true),
-            ),
-          );
+      // استخدام is_active للتوافق مع البيانات القديمة والجديدة
+      var query = _firestore
+          .collection('ads')
+          .where('is_active', isEqualTo: true);
 
       if (governorate != null && governorate != 'الكل') {
         query = query.where('governorate', isEqualTo: governorate);
       }
 
       if (category != null && category != 'الكل') {
-        query = query.where('category', isEqualTo: category);
+        final cat = ProductCategory.fromLabel(category);
+        // التوافق مع البيانات القديمة (Label) والجديدة (Name)
+        query = query.where('category', whereIn: [cat.name, cat.label]);
       }
 
       query = query.orderBy('created_at', descending: true).limit(limit);
@@ -53,9 +56,12 @@ class ProductRepository {
         query = query.startAfterDocument(lastDocument);
       }
 
-      final snap = await query.get(const GetOptions(source: Source.serverAndCache));
-      final products =
-          snap.docs.map((d) => ProductModel.fromFirestore(d)).toList();
+      final snap = await query.get(
+        const GetOptions(source: Source.serverAndCache),
+      );
+      final products = snap.docs
+          .map((d) => ProductModel.fromFirestore(d))
+          .toList();
       final lastDoc = snap.docs.isNotEmpty ? snap.docs.last : null;
 
       // تحديث الكاش للصفحة الأولى فقط
@@ -69,7 +75,6 @@ class ProductRepository {
     }
   }
 
-  /// جلب إعلان واحد بالمعرّف
   Future<ProductModel?> getProductById(String id) async {
     try {
       final doc = await _firestore.collection('ads').doc(id).get();

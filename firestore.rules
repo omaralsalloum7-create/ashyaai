@@ -1,0 +1,23 @@
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // دالة التحقق من المدير - نستخدم 'users' بالجمع كما في صورتك
+    function isAdmin() {
+      return request.auth != null && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    // قواعد مجموعة الإعلانات
+    match /ads/{adId} {
+      allow read: if true; // الجميع يرى الإعلانات
+      allow create: if request.auth != null; // المسجلون يضيفون إعلانات
+      // الحذف والتعديل للمدير فقط (أو صاحب الإعلان)
+      allow update, delete: if isAdmin() || (request.auth != null && request.auth.uid == resource.data.ownerId);
+    }
+    
+    // قواعد حماية بيانات المستخدمين
+    match /users/{userId} {
+      allow read, update: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

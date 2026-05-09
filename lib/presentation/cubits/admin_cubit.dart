@@ -34,7 +34,7 @@ class AdminCubit extends Cubit<AdminState> {
       if (uid == null) throw Exception('مستخدم غير معروف');
 
       // 2. التحقق من رتبة الأدمن في Firestore
-      final userDoc = await _firestore.collection('user').doc(uid).get();
+      final userDoc = await _firestore.collection('users').doc(uid).get();
 
       if (userDoc.exists && (userDoc.data()?['isAdmin'] == true)) {
         loadAllAds(); // تحميل البيانات بعد النجاح
@@ -163,14 +163,14 @@ class AdminCubit extends Cubit<AdminState> {
   // إصلاح: Future<void> بدلاً من void async — السبب الرئيسي للنقطة الصفراء
   Future<void> _emitLoaded({AdminLoaded? prevState}) async {
     final currentOpId = ++_statsOpCounter;
-    final query = prevState?.searchQuery ?? '';
+    final query = (prevState?.searchQuery ?? '').trim().toLowerCase();
     final gov = prevState?.selectedGovernorate ?? 'الكل';
     final cat = prevState?.selectedCategory ?? 'الكل';
     final status = prevState?.selectedStatus ?? 'الكل';
 
     final filtered = _allAds.where((a) {
       final matchQuery =
-          query.isEmpty || a.title.toLowerCase().contains(query.toLowerCase());
+          query.isEmpty || a.title.toLowerCase().contains(query);
       final matchGov = gov == 'الكل' || a.governorate == gov;
       final matchCat = cat == 'الكل' || a.category.label == cat;
       final matchStatus = status == 'الكل' ||
@@ -200,7 +200,7 @@ class AdminCubit extends Cubit<AdminState> {
     final active = ads.where((a) => a.isActive).length;
     int users = 0;
     try {
-      final snap = await _firestore.collection('user').count().get();
+      final snap = await _firestore.collection('users').count().get();
       users = snap.count ?? 0;
     } catch (_) {}
     return AdminStats(

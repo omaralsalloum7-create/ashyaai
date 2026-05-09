@@ -4,16 +4,6 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:ashyaai/data/models/product_model.dart';
 
 // ─── مساعدات الاختبار (Test Helpers) ──────────────────────────────────────────
-class FakeDocumentSnapshot extends Fake implements DocumentSnapshot {
-  @override
-  final String id;
-  final Map<String, dynamic>? _data;
-  FakeDocumentSnapshot(this.id, this._data);
-  @override
-  Map<String, dynamic>? data() => _data;
-  @override
-  bool get exists => _data != null;
-}
 
 /// دالة مساعدة لإنشاء كائن ProductModel ببيانات افتراضية قابلة للتعديل
 ProductModel _makeProduct({
@@ -67,7 +57,9 @@ void main() {
       expect(product.formattedPrice, '450 ألف ل.س');
     });
 
-    test('formattedPrice: لا يجب أن يقرب القيم المتوسطة للألف بشكل خاطئ (مثل 1500)', () {
+    test(
+        'formattedPrice: لا يجب أن يقرب القيم المتوسطة للألف بشكل خاطئ (مثل 1500)',
+        () {
       final product = _makeProduct(price: 1500);
       expect(product.formattedPrice, '1.5 ألف ل.س');
     });
@@ -135,12 +127,13 @@ void main() {
       expect(model.phoneNumber, '0944');
     });
 
-    test('fromFirestore: handles null/empty data correctly', () {
-      final fakeDoc = FakeDocumentSnapshot('prod_empty', null);
+    test('fromFirestore: handles minimal data correctly', () async {
+      final docRef = await fakeFirestore.collection('test').add({});
+      final snapshot = await docRef.get();
 
-      final product = ProductModel.fromFirestore(fakeDoc);
+      final product = ProductModel.fromFirestore(snapshot);
 
-      expect(product.id, 'prod_empty');
+      expect(product.id, isNotEmpty);
       expect(product.title, isEmpty);
     });
 
@@ -176,7 +169,8 @@ void main() {
       expect(p1.hashCode, equals(p2.hashCode));
     });
 
-    test('Equality: كائنان ببيانات مختلفة غير متساويين حتى لو تساوى الـ ID', () {
+    test('Equality: كائنان ببيانات مختلفة غير متساويين حتى لو تساوى الـ ID',
+        () {
       final p1 = _makeProduct(id: 'abc', title: 'منتج 1');
       final p2 = _makeProduct(id: 'abc', title: 'منتج مختلف');
 

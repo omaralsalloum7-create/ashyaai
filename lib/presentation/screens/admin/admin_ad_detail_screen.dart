@@ -51,7 +51,8 @@ class _AdminAdDetailScreenState extends State<AdminAdDetailScreen> {
       _fetchError = null;
     });
     try {
-      final ad = await context.read<ProductRepository>().getProductById(widget.adId);
+      final ad =
+          await context.read<ProductRepository>().getProductById(widget.adId);
       if (!mounted) return;
       if (ad == null) {
         setState(() {
@@ -155,8 +156,7 @@ class _AdminAdDetailScreenState extends State<AdminAdDetailScreen> {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10)),
             ),
-            child:
-                Text(action, style: GoogleFonts.cairo(color: Colors.white)),
+            child: Text(action, style: GoogleFonts.cairo(color: Colors.white)),
           ),
         ],
       ),
@@ -215,7 +215,8 @@ class _AdminAdDetailScreenState extends State<AdminAdDetailScreen> {
                 Text(
                   _fetchError ?? 'الإعلان غير موجود.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.cairo(fontSize: 15, color: Colors.grey[700]),
+                  style:
+                      GoogleFonts.cairo(fontSize: 15, color: Colors.grey[700]),
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton.icon(
@@ -272,8 +273,7 @@ class _AdminAdDetailScreenState extends State<AdminAdDetailScreen> {
           }
         },
         builder: (ctx, state) {
-          final isLoading =
-              state is AdminActionLoading && state.adId == ad.id;
+          final isLoading = state is AdminActionLoading && state.adId == ad.id;
 
           return Stack(
             children: [
@@ -334,7 +334,7 @@ class _AdminAdDetailScreenState extends State<AdminAdDetailScreen> {
           placeholder: (_, __) => Container(color: Colors.grey[100]),
           errorWidget: (_, __, ___) => Container(
             color: Colors.grey[100],
-            child: const Icon(Icons.image_outlined,
+            child: const Icon(Icons.image_not_supported,
                 size: 50, color: Colors.grey),
           ),
         ),

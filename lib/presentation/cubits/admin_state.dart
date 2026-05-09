@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import '../../data/models/product_model.dart';
 
+import '../../data/models/product_model.dart';
 
 // ─── إحصائيات لوحة التحكم ─────────────────────────────────────
 class AdminStats extends Equatable {

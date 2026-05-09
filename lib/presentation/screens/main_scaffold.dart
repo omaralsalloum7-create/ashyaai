@@ -1,15 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/constants/app_colors.dart';
-
 class MainScaffold extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
-  const MainScaffold({
-    required this.navigationShell,
-    super.key,
-  });
+  const MainScaffold({required this.navigationShell, super.key});
 
   void _onTap(int index) {
     navigationShell.goBranch(
@@ -24,27 +19,28 @@ class MainScaffold extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         body: navigationShell,
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: navigationShell.currentIndex,
-          onTap: _onTap,
-          type: BottomNavigationBarType.fixed,
-          selectedItemColor: AppColors.primary,
-          unselectedItemColor: Colors.grey,
-          items: const [
-            BottomNavigationBarItem(
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: navigationShell.currentIndex,
+          onDestinationSelected: _onTap,
+          destinations: const [
+            NavigationDestination(
               icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
               label: 'الرئيسية',
             ),
-            BottomNavigationBarItem(
+            NavigationDestination(
               icon: Icon(Icons.search_outlined),
+              selectedIcon: Icon(Icons.search),
               label: 'بحث',
             ),
-            BottomNavigationBarItem(
+            NavigationDestination(
               icon: Icon(Icons.chat_bubble_outline_rounded),
+              selectedIcon: Icon(Icons.chat_bubble_rounded),
               label: 'الدردشة',
             ),
-            BottomNavigationBarItem(
+            NavigationDestination(
               icon: Icon(Icons.person_outline_rounded),
+              selectedIcon: Icon(Icons.person),
               label: 'حسابي',
             ),
           ],

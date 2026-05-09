@@ -176,14 +176,14 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
     );
   }
 
-  /// TODO: ربط بـ AuthCubit عند تطبيق تسجيل Google
-  void _onGoogleTap() {
-    debugPrint('[PhoneInputScreen] Google sign-in tapped');
+  /// تسجيل الدخول عبر Google
+  Future<void> _onGoogleTap() async {
+    await context.read<AuthCubit>().signInWithGoogle();
   }
 
-  /// TODO: ربط بـ AuthCubit عند تطبيق تسجيل Apple
+  /// TODO: ربط بـ AuthCubit عند تطبيق تسجيل Apple (قريباً)
   void _onAppleTap() {
-    debugPrint('[PhoneInputScreen] Apple sign-in tapped');
+    debugPrint('[PhoneInputScreen] Apple sign-in (not yet implemented)');
   }
 }
 
