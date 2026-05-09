@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'package:ashyaai/core/constants/app_colors.dart';
 import 'package:ashyaai/data/repositories/product_repository.dart';
@@ -18,7 +19,7 @@ import 'package:ashyaai/presentation/screens/admin/admin_login_screen.dart';
 import 'package:ashyaai/presentation/screens/auth/otp_screen.dart';
 import 'package:ashyaai/presentation/screens/auth/phone_input_screen.dart';
 import 'package:ashyaai/presentation/screens/chat/chat_list_screen.dart';
-import 'package:ashyaai/presentation/screens/home/home_screen.dart';
+import 'package:ashyaai/presentation/screens/home/ashyaai_designed_home.dart';
 import 'package:ashyaai/presentation/screens/main_scaffold.dart';
 import 'package:ashyaai/presentation/screens/profile/profile_screen.dart';
 import 'package:ashyaai/presentation/screens/search/search_screen.dart';
@@ -82,7 +83,7 @@ GoRouter buildRouter({
               GoRoute(
                 path: '/',
                 name: 'home',
-                builder: (_, __) => const HomeScreen(),
+                    builder: (_, __) => const AshyaaiDesignedHome(),
               ),
             ],
           ),
@@ -294,6 +295,15 @@ class _AshyaaiAppState extends State<AshyaaiApp> {
           title: 'أشيائي',
           debugShowCheckedModeBanner: false,
           routerConfig: _router,
+          themeMode: ThemeMode.dark,
+          darkTheme: ThemeData(
+            brightness: Brightness.dark,
+            scaffoldBackgroundColor: AppColors.darkBg,
+            colorScheme: const ColorScheme.dark(
+              primary: AppColors.darkAccent,
+              surface: AppColors.darkCard,
+            ),
+          ),
           locale: const Locale('ar'),
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
@@ -309,9 +319,9 @@ class _AshyaaiAppState extends State<AshyaaiApp> {
           },
           theme: ThemeData(
             primaryColor: AppColors.primary,
-            scaffoldBackgroundColor: const Color(0xFFF5F5F5),
+            scaffoldBackgroundColor: const Color(0xFF1a1a1a),
             useMaterial3: true,
-            fontFamily: 'Cairo',
+            fontFamily: GoogleFonts.cairo().fontFamily,
             appBarTheme: const AppBarTheme(
               centerTitle: true,
               elevation: 0,
