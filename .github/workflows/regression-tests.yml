@@ -1,0 +1,150 @@
+# ====================================================
+# أشيائي — Regression Tests Pipeline
+# استراتيجية اختبار انحدار تلقائي على 3 مراحل
+# ====================================================
+# المرحلة 1: Smoke Tests (حرجة — تمنع الـ Merge)
+# المرحلة 2: Full Regression (عالية — على PR)
+# المرحلة 3: نشر التقارير والتنبيهات
+# ====================================================
+
+name: أشيائي Regression Tests
+
+on:
+  # تلقائياً عند كل push إلى الفروع الرئيسية
+  push:
+    branches: [main, master, develop]
+    paths:
+      - 'lib/**'
+      - 'web/**'
+      - 'pubspec.yaml'
+
+  # عند كل Pull Request
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'lib/**'
+      - 'web/**'
+
+  # تشغيل يدوي من GitHub UI
+  workflow_dispatch:
+
+env:
+  BASE_URL: http://localhost:65514
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: false
+
+jobs:
+  # ====================================================
+  # المرحلة 1: SMOKE TESTS — حرجة / Critical
+  # ====================================================
+  # تشغّل أولاً (3 دقائق). إذا فشلت → يوقف الـ Pipeline كاملاً
+  smoke:
+    name: 🔥 Smoke Tests (Critical)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: 1️⃣ سحب الكود
+        uses: actions/checkout@v4
+
+      - name: 2️⃣ تثبيت Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.x'
+          channel: 'stable'
+
+      - name: 3️⃣ تثبيت الاعتماديات
+        run: |
+          flutter pub get
+          npm init -y
+          npm install @playwright/test @percy/playwright
+
+      - name: 4️⃣ تشغيل Flutter web server
+        run: |
+          flutter run -d chrome --web-port 65514 --web-renderer canvaskit &
+          npx wait-on http://localhost:65514 --timeout 60000
+
+      - name: 5️⃣ تشغيل Smoke Tests (Chrome فقط)
+        run: |
+          npx playwright test \
+            --config=tests/regression/playwright.config.ts \
+            --project=smoke-chrome-mobile \
+            --reporter=json,list
+
+      - name: 6️⃣ رفع تقارير Smoke Tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-reports
+          path: tests/regression/reports/
+          retention-days: 7
+
+      - name: 7️⃣ ❌ فشل Smoke — إيقاف الـ Merge
+        if: failure()
+        run: |
+          echo "🔥 SMOKE TESTS FAILED — Merge blocked!"
+          exit 1
+
+  # ====================================================
+  # المرحلة 2: FULL REGRESSION — على PR فقط
+  # ====================================================
+  # تشغّل بالتوازي على Chrome + Firefox + Safari
+  regression:
+    name: 🧪 Full Regression (${{ matrix.browser }})
+    needs: smoke  # تنتظر Smoke Tests
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false  # لا توقف باقي المتصفحات إذا فشل واحد
+      matrix:
+        browser: [chrome, firefox, webkit]
+
+    steps:
+      - name: 1️⃣ سحب الكود
+        uses: actions/checkout@v4
+
+      - name: 2️⃣ تثبيت Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.x'
+          channel: 'stable'
+
+      - name: 3️⃣ تثبيت الاعتماديات
+        run: |
+          flutter pub get
+          npm install @playwright/test
+          npx playwright install ${{ matrix.browser }}
+
+      - name: 4️⃣ تشغيل Flutter web server
+        run: |
+          flutter run -d chrome --web-port 65514 --web-renderer canvaskit &
+          npx wait-on http://localhost:65514 --timeout 60000
+
+      - name: 5️⃣ تشغيل Full Regression
+        run: |
+          npx playwright test \
+            --config=tests/regression/playwright.config.ts \
+            --project=${{ matrix.browser }}-mobile \
+            --reporter=html,json
+
+      - name: 6️⃣ رفع التقارير
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-reports-${{ matrix.browser }}
+          path: tests/regression/reports/
+          retention-days: 14
+
+      - name: 7️⃣ إشعار Slack عند الفشل
+        if: failure()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: failure
+          fields: repo,message,commit,author,action,job
+          text: |
+            🔴 فشل اختبارات الانحدار على ${{ matrix.browser }}
+            ⚠️ المشروع: ${{ github.repository }}
+            ⚠️ PR: ${{ github.event.pull_request.html_url }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

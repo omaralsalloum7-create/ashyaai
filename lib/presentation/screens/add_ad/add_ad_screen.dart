@@ -1,4 +1,4 @@
-import 'dart:io' as io;
+import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -312,37 +312,15 @@ class _AddAdScreenState extends State<AddAdScreen> {
               children: [
                 // زر الإضافة
                 if (images.length < 5)
-                  GestureDetector(
-                    onTap: () => context.read<AddAdCubit>().pickImages(),
-                    child: Container(
-                      width: 90,
-                      height: 90,
-                      margin: const EdgeInsetsDirectional.only(end: 8),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: AppColors.accent.withValues(alpha: 0.4),
-                          width: 1.5,
-                          style: BorderStyle.solid,
-                        ),
-                        borderRadius: BorderRadius.circular(14),
-                        color: AppColors.accent.withValues(alpha: 0.04),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.add_photo_alternate_outlined,
-                              color: AppColors.accent, size: 28),
-                          const SizedBox(height: 4),
-                          Text(
-                            'إضافة صورة',
-                            style: GoogleFonts.cairo(
-                              fontSize: 11,
-                              color: AppColors.accent,
-                            ),
-                          ),
-                        ],
-                      ),
+                  ElevatedButton.icon(
+                    onPressed: () => context.read<AddAdCubit>().pickImages(),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.orange,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
+                    icon: const Icon(Icons.camera_alt, color: Colors.white),
+                    label: const Text("إضافة صور", style: TextStyle(color: Colors.white, fontSize: 16)),
                   ),
                 // قائمة الصور المختارة
                 Expanded(
@@ -390,7 +368,7 @@ class _AddAdScreenState extends State<AddAdScreen> {
                   fit: BoxFit.cover,
                 )
               : Image.file(
-                  io.File(path),
+                  File(path),
                   width: 90,
                   height: 90,
                   fit: BoxFit.cover,

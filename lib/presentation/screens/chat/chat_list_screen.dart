@@ -1,41 +1,190 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../data/models/chat_model.dart';
+import '../../../data/repositories/chat_repository.dart';
 
-class ChatListScreen extends StatelessWidget {
+class ChatListScreen extends StatefulWidget {
   const ChatListScreen({super.key});
 
   @override
+  State<ChatListScreen> createState() => _ChatListScreenState();
+}
+
+class _ChatListScreenState extends State<ChatListScreen> {
+  final ChatRepository _chatRepository = ChatRepository();
+  String? _currentUserId;
+
+  @override
+  void initState() {
+    super.initState();
+    _getCurrentUserId();
+  }
+
+  void _getCurrentUserId() {
+    final user = FirebaseAuth.instance.currentUser;
+    setState(() {
+      _currentUserId = user?.uid;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (_currentUserId == null) {
+      return Scaffold(
+        backgroundColor: AppColors.darkBg,
+        appBar: AppBar(
+          backgroundColor: AppColors.darkCard,
+          centerTitle: true,
+          title: Text(
+            'الدردشة',
+            style: GoogleFonts.cairo(
+                color: Colors.white, fontWeight: FontWeight.bold),
+          ),
+        ),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.login_rounded,
+                size: 64,
+                color: AppColors.darkTextSecondary,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'يجب تسجيل الدخول أولاً',
+                style: GoogleFonts.cairo(
+                  color: AppColors.darkTextSecondary,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: AppColors.darkBg,
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.darkCard,
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'الدردشة',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: GoogleFonts.cairo(
+              color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
-      body: SafeArea(
-        child: ListView.separated(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 16),
-          itemCount: 8,
-          separatorBuilder: (_, __) => const SizedBox(height: 10),
-          itemBuilder: (context, i) {
-            return _ChatRow(
-              title: 'محادثة ${i + 1}',
-              subtitle: 'آخر رسالة... (placeholder)',
-              timeLabel: 'الآن',
-              unreadCount: i.isEven ? (i + 1) : 0,
-              onTap: () {
-                // placeholder: لاحقاً تنقل لصفحة محادثة تفاصيل
-              },
+      body: StreamBuilder<List<ChatModel>>(
+        stream: _chatRepository.getUserChats(_currentUserId!),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(color: AppColors.accent),
             );
-          },
-        ),
+          }
+
+          if (snapshot.hasError) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    size: 64,
+                    color: AppColors.error,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'فشل تحميل المحادثات',
+                    style: GoogleFonts.cairo(
+                      color: AppColors.darkTextSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          final chats = snapshot.data ?? [];
+
+          if (chats.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    size: 64,
+                    color: AppColors.darkTextSecondary,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'لا توجد محادثات بعد',
+                    style: GoogleFonts.cairo(
+                      color: AppColors.darkTextSecondary,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'ابدأ محادثة من صفحة المنتج',
+                    style: GoogleFonts.cairo(
+                      color: AppColors.darkTextSecondary,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: chats.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            itemBuilder: (context, index) {
+              final chat = chats[index];
+              // Get the other participant's name (not current user)
+              final otherName = chat.otherUserName ?? 'مستخدم';
+
+              return _ChatRow(
+                title: otherName,
+                subtitle: chat.lastMessage ?? 'لا توجد رسائل',
+                timeLabel: _formatTime(chat.lastMessageTime),
+                unreadCount: chat.unreadCount,
+                onTap: () {
+                  // Navigate to chat room
+                  context.push('/chat/${chat.id}');
+                },
+              );
+            },
+          );
+        },
       ),
     );
+  }
+
+  String _formatTime(DateTime? time) {
+    if (time == null) return '';
+
+    final now = DateTime.now();
+    final diff = now.difference(time);
+
+    if (diff.inDays > 0) {
+      return '${diff.inDays} يوم';
+    } else if (diff.inHours > 0) {
+      return '${diff.inHours} ساعة';
+    } else if (diff.inMinutes > 0) {
+      return '${diff.inMinutes} دقيقة';
+    } else {
+      return 'الآن';
+    }
   }
 }
 
@@ -64,17 +213,9 @@ class _ChatRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.darkCard,
             borderRadius: BorderRadius.circular(16),
-            border:
-                Border.all(color: AppColors.primary.withValues(alpha: 0.12)),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.06),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            border: Border.all(color: AppColors.darkBorder),
           ),
           child: Row(
             children: [
@@ -82,9 +223,9 @@ class _ChatRow extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 26,
-                    backgroundColor: AppColors.accent.withValues(alpha: 0.14),
+                    backgroundColor: AppColors.accent.withOpacity(0.2),
                     child: const Icon(Icons.person_outline_rounded,
-                        color: AppColors.primary),
+                        color: AppColors.accent),
                   ),
                   if (unreadCount > 0)
                     Positioned(
@@ -92,16 +233,16 @@ class _ChatRow extends StatelessWidget {
                       left: 0,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
+                            horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppColors.accent,
+                          color: Colors.orange,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
-                          unreadCount.toString(),
+                          unreadCount > 9 ? '9+' : unreadCount.toString(),
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 12,
+                            fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -122,22 +263,28 @@ class _ChatRow extends StatelessWidget {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
+                              fontWeight: unreadCount > 0
+                                  ? FontWeight.w900
+                                  : FontWeight.w600,
+                              color: unreadCount > 0
+                                  ? AppColors.accent
+                                  : AppColors.darkTextPrimary,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Text(
-                          timeLabel,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey[500],
-                            fontWeight: FontWeight.w600,
+                        if (timeLabel.isNotEmpty) ...[
+                          const SizedBox(width: 10),
+                          Text(
+                            timeLabel,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.darkTextSecondary,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -147,14 +294,21 @@ class _ChatRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey[600],
-                        fontWeight: FontWeight.w500,
+                        color: subtitle == 'لا توجد رسائل'
+                            ? AppColors.darkTextSecondary
+                            : (unreadCount > 0
+                                ? AppColors.darkTextPrimary
+                                : AppColors.darkTextSecondary),
+                        fontWeight: unreadCount > 0
+                            ? FontWeight.w600
+                            : FontWeight.normal,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_left_rounded, color: Colors.grey),
+              const Icon(Icons.chevron_left_rounded,
+                  color: AppColors.darkTextSecondary),
             ],
           ),
         ),

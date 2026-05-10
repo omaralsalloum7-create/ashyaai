@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <!-- Cache control for preventing stale cached responses -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  
   <!--
     If you are serving your web app in a path other than the root, change the
     href value below to reflect the base path you are serving from.
@@ -35,7 +40,7 @@
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <!-- Cairo font — خط التطبيق العربي -->
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-  <style>
+<style>
     /* تحسين ظهور الأيقونات والخطوط على الويب */
     .material-icons {
       font-family: 'Material Icons';
@@ -53,6 +58,10 @@
     body {
       font-family: 'Cairo', sans-serif;
     }
+    /* إخفاء شارة reCAPTCHA نهائياً */
+    .grecaptcha-badge {
+      visibility: hidden !important;
+    }
   </style>
   <meta name="permissions-policy" content="geolocation=*, camera=*, microphone=*">
 </head>
@@ -66,5 +75,22 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script src="flutter_bootstrap.js" async></script>
+<!-- عنصر مطلوب لـ reCAPTCHA في تسجيل دخول الهاتف على الويب -->
+  <!-- Hidden by default - displayed only when reCAPTCHA is active -->
+  <div id="recaptcha-container" style="display: none;"></div>
+  
+  <script>
+    // مسح Session Storage للتأكد من عدم وجود بيانات قديمة
+    function clearAuthCache() {
+      try {
+        sessionStorage.clear();
+        console.log('[Auth] Session storage cleared');
+      } catch(e) {
+        console.log('[Auth] Failed to clear session storage:', e);
+      }
+    }
+    // استدعاء تلقائي عند تحميل الصفحة
+    clearAuthCache();
+  </script>
 </body>
 </html>

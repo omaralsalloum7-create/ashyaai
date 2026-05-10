@@ -21,21 +21,22 @@ class DefaultFirebaseOptions {
     }
   }
 
-  // Your web app's Firebase configuration
+// Your web app's Firebase configuration
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyCVFI7cUQz491rgwJdXnVkeCDbjrunQZgU',
+    apiKey: 'AIzaSyA1_zboxE0vl6a_zdUCiPd6eoxl-EtQYFE',
     appId: '1:158913704400:web:ashyaae_web_app',
     messagingSenderId: '158913704400',
     projectId: 'ashyaae',
     authDomain: 'ashyaae.firebaseapp.com',
     storageBucket: 'ashyaae.firebasestorage.app',
-    iosClientId: '936394522745-345i2h0i4nda8ian5qgngbh5jouabdgj.apps.googleusercontent.com',
+    iosClientId:
+        '936394522745-345i2h0i4nda8ian5qgngbh5jouabdgj.apps.googleusercontent.com',
     measurementId: 'G-2NV0ZXYPZP',
   );
 
-  // Android
+// Android
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCVFI7cUQz491rgwJdXnVkeCDbjrunQZgU',
+    apiKey: 'AIzaSyA1_zboxE0vl6a_zdUCiPd6eoxl-EtQYFE',
     appId: '1:158913704400:android:your_android_id',
     messagingSenderId: '158913704400',
     projectId: 'ashyaae',
@@ -44,7 +45,7 @@ class DefaultFirebaseOptions {
 
   // iOS
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCVFI7cUQz491rgwJdXnVkeCDbjrunQZgU',
+    apiKey: 'AIzaSyA1_zboxE0vl6a_zdUCiPd6eoxl-EtQYFE',
     appId: '1:158913704400:ios:your_ios_id',
     messagingSenderId: '158913704400',
     projectId: 'ashyaae',

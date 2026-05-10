@@ -34,9 +34,11 @@ dependencies:
 
   # Auth
   google_sign_in: ^6.2.1
+  sign_in_with_apple: ^6.1.0
 
   # Utils
   url_launcher: ^6.3.0
+  font_awesome_flutter: ^10.7.0
 
   # UI
   shimmer: ^3.0.0

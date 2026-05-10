@@ -18,14 +18,16 @@ class AuthLoading extends AuthState {
 class AuthCodeSent extends AuthState {
   final String phoneNumber;
   final String verificationId;
+  final dynamic confirmationResult; // ConfirmationResult for Web
 
   const AuthCodeSent({
     required this.phoneNumber,
     required this.verificationId,
+    this.confirmationResult,
   });
 
   @override
-  List<Object?> get props => [phoneNumber, verificationId];
+  List<Object?> get props => [phoneNumber, verificationId, confirmationResult];
 }
 
 class AuthSuccess extends AuthState {

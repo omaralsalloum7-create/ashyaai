@@ -16,9 +16,12 @@ import 'package:ashyaai/presentation/screens/add_ad/add_ad_screen.dart';
 import 'package:ashyaai/presentation/screens/admin/admin_ad_detail_screen.dart';
 import 'package:ashyaai/presentation/screens/admin/admin_dashboard_screen.dart';
 import 'package:ashyaai/presentation/screens/admin/admin_login_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
+import 'package:ashyaai/presentation/screens/auth/auth_screen.dart';
 import 'package:ashyaai/presentation/screens/auth/otp_screen.dart';
 import 'package:ashyaai/presentation/screens/auth/phone_input_screen.dart';
 import 'package:ashyaai/presentation/screens/chat/chat_list_screen.dart';
+import 'package:ashyaai/presentation/screens/chat/chat_room_screen.dart';
 import 'package:ashyaai/presentation/screens/home/ashyaai_designed_home.dart';
 import 'package:ashyaai/presentation/screens/main_scaffold.dart';
 import 'package:ashyaai/presentation/screens/profile/profile_screen.dart';
@@ -34,8 +37,8 @@ class GoRouterRefreshStream extends ChangeNotifier {
 
   GoRouterRefreshStream(Stream<dynamic> stream) {
     _subscription = stream.listen(
-          (_) => notifyListeners(),
-        );
+      (_) => notifyListeners(),
+    );
   }
 
   @override
@@ -58,17 +61,29 @@ GoRouter buildRouter({
     redirect: (context, state) {
       final location = state.matchedLocation;
       final isAdminAuthenticated = adminCubit.state is AdminLoaded;
+      final isAuthUser =
+          firebase_auth.FirebaseAuth.instance.currentUser != null;
+
       final isProtectedAdminRoute =
           location.startsWith('/admin') && location != '/admin/login';
       final isAdminLoginRoute = location == '/admin/login';
+      final isAuthRoute = location.startsWith('/auth');
 
+      // 1. Admin Logic
       if (isProtectedAdminRoute && !isAdminAuthenticated) {
         final redirectParam = Uri.encodeComponent(location);
         return '/admin/login?redirect_to=$redirectParam';
       }
-
       if (isAdminLoginRoute && isAdminAuthenticated) {
         return '/admin';
+      }
+
+      // 2. User Auth Logic
+      if (!isAuthUser && !isAuthRoute && !location.startsWith('/admin')) {
+        return '/auth';
+      }
+      if (isAuthUser && isAuthRoute) {
+        return '/';
       }
 
       return null;
@@ -83,7 +98,7 @@ GoRouter buildRouter({
               GoRoute(
                 path: '/',
                 name: 'home',
-                    builder: (_, __) => const AshyaaiDesignedHome(),
+                builder: (_, __) => const AshyaaiDesignedHome(),
               ),
             ],
           ),
@@ -102,6 +117,23 @@ GoRouter buildRouter({
                 path: '/chat',
                 name: 'chat',
                 builder: (_, __) => const ChatListScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':chatId',
+                    name: 'chat_room',
+                    builder: (context, state) {
+                      final chatId = state.pathParameters['chatId'];
+                      if (chatId == null || chatId.isEmpty) {
+                        return const Scaffold(
+                          body: Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      }
+                      return ChatRoomScreen(chatId: chatId);
+                    },
+                  ),
+                ],
               ),
             ],
           ),
@@ -115,6 +147,11 @@ GoRouter buildRouter({
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/auth',
+        name: 'auth',
+        builder: (_, __) => const AuthScreen(),
       ),
       GoRoute(
         path: '/auth/phone',
@@ -299,6 +336,7 @@ class _AshyaaiAppState extends State<AshyaaiApp> {
           darkTheme: ThemeData(
             brightness: Brightness.dark,
             scaffoldBackgroundColor: AppColors.darkBg,
+            textTheme: GoogleFonts.cairoTextTheme(ThemeData.dark().textTheme),
             colorScheme: const ColorScheme.dark(
               primary: AppColors.darkAccent,
               surface: AppColors.darkCard,
@@ -321,7 +359,7 @@ class _AshyaaiAppState extends State<AshyaaiApp> {
             primaryColor: AppColors.primary,
             scaffoldBackgroundColor: const Color(0xFF1a1a1a),
             useMaterial3: true,
-            fontFamily: GoogleFonts.cairo().fontFamily,
+            textTheme: GoogleFonts.cairoTextTheme(ThemeData.light().textTheme),
             appBarTheme: const AppBarTheme(
               centerTitle: true,
               elevation: 0,

@@ -1,0 +1,138 @@
+{
+  "//": "================================================",
+  "//_ar": "تكوين التنبيهات — أشيائي Regression Tests",
+  "//_en": "Alert Configuration — Ashyaai Regression Monitoring",
+  "//": "================================================",
+
+  "alerts": {
+    "critical_alerts": {
+      "description": "تنبيهات فورية عند فشل أي اختبار حرج — يجب الرد خلال 15 دقيقة",
+      "channels": ["slack", "email"],
+      "slack": {
+        "webhook_url_env": "SLACK_WEBHOOK_URL",
+        "channel": "#ashyaai-alerts",
+        "username": "Ashyaai QA Bot",
+        "icon_emoji": ":rotating_light:",
+        "template": {
+          "title": "🔴 فشل اختبار حرج — أشيائي",
+          "color": "#FF0000",
+          "fields": [
+            { "title": "الاختبار", "value": "{test_name}" },
+            { "title": "البيئة", "value": "{browser} @ {viewport}" },
+            { "title": "الخطأ", "value": "{error_message}" },
+            { "title": "الـ PR", "value": "{pr_url}" },
+            { "title": "الـ Commit", "value": "{commit_hash}" }
+          ]
+        }
+      },
+      "email": {
+        "to": ["team@ashyaai.com"],
+        "subject": "🔴 [ASHYAAI] فشل اختبار حرج — {test_name}"
+      },
+      "threshold": {
+        "max_failures": 0,
+        "consecutive_failures_before_escalation": 2
+      }
+    },
+
+    "high_alerts": {
+      "description": "تنبيهات عند فشل اختبارات عالية الأولوية — تقرير يومي",
+      "channels": ["slack"],
+      "slack": {
+        "channel": "#ashyaai-regression",
+        "template": {
+          "title": "🟡 تقرير الانحدار — أشيائي",
+          "color": "#FFA500",
+          "fields": [
+            { "title": "إجمالي الاختبارات", "value": "{total}" },
+            { "title": "ناجح", "value": "{passed}" },
+            { "title": "فاشل", "value": "{failed}" },
+            { "title": "نسبة النجاح", "value": "{pass_rate}%" }
+          ]
+        }
+      },
+      "threshold": {
+        "max_failures": 2,
+        "min_pass_rate": 95
+      }
+    },
+
+    "slowness_alerts": {
+      "description": "تنبيهات عند تباطؤ الأداء — قد يشير إلى انحدار",
+      "channels": ["slack"],
+      "slack": {
+        "channel": "#ashyaai-performance",
+        "template": {
+          "title": "🐢 تباطؤ ملحوظ — أشيائي",
+          "color": "#FFFF00",
+          "fields": [
+            { "title": "الاختبار", "value": "{test_name}" },
+            { "title": "الوقت الحالي", "value": "{actual_duration}s" },
+            { "title": "الوقت المتوقع", "value": "{expected_duration}s" }
+          ]
+        }
+      },
+      "threshold": {
+        "max_duration_seconds": 10,
+        "p95_duration_seconds": 5
+      }
+    },
+
+    "recovery_alerts": {
+      "description": "إشعار عند عودة الخدمة للعمل الطبيعي بعد فشل سابق",
+      "channels": ["slack"],
+      "slack": {
+        "channel": "#ashyaai-alerts",
+        "template": {
+          "title": "✅ تم الإصلاح — {test_name} يعمل الآن",
+          "color": "#00FF00"
+        }
+      }
+    }
+  },
+
+  "dashboard": {
+    "//_ar": "إعدادات لوحة المراقبة — المقترح: Allure + Grafana",
+    "//_en": "Dashboard settings — recommended: Allure + Grafana",
+    "recommended_tool": "Allure TestOps + Grafana",
+    "metrics": {
+      "pass_rate": {
+        "description": "نسبة نجاح الاختبارات خلال الـ 24 ساعة الماضية",
+        "type": "gauge",
+        "unit": "percent",
+        "warning_threshold": 95,
+        "critical_threshold": 90
+      },
+      "failure_trend": {
+        "description": "اتجاه الفشل عبر الزمن (7 أيام)",
+        "type": "line_chart",
+        "unit": "failures/day"
+      },
+      "slowest_tests": {
+        "description": "أبطأ 10 اختبارات (P95 duration)",
+        "type": "bar_chart",
+        "unit": "seconds",
+        "threshold": 5
+      },
+      "browser_coverage": {
+        "description": "توزيع الاختبارات حسب المتصفح",
+        "type": "pie_chart"
+      },
+      "consecutive_failures": {
+        "description": "عدد مرات الفشل المتتالي لكل اختبار",
+        "type": "counter",
+        "threshold": 3
+      }
+    },
+    "refresh_interval_seconds": 300,
+    "retention_days": 30
+  },
+
+  "dashboards": {
+    "grafana": {
+      "datasource": "InfluxDB",
+      "measurement": "ashyaai_regression_tests",
+      "tags": ["ashyaai", "regression", "qa"]
+    }
+  }
+}

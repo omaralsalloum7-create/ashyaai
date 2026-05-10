@@ -4,14 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class ProfileScreen extends StatefulWidget {
-  final String userName;
-  final String email;
-
-  const ProfileScreen({
-    super.key,
-    this.userName = 'مستخدم أشيائي',
-    this.email = 'user@example.com',
-  });
+  const ProfileScreen({super.key});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -21,6 +14,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   static const int _tapThreshold = 15;
   static const String _adminSecret = 'Ashyaai@Admin#2026';
   int _logoTapCount = 0;
+
+  User? get _currentUser => FirebaseAuth.instance.currentUser;
 
   Future<void> _onLogoTap() async {
     _logoTapCount++;
@@ -38,6 +33,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('كلمة المرور غير صحيحة')),
     );
+  }
+
+  Future<void> _signOut() async {
+    await FirebaseAuth.instance.signOut();
+    if (!mounted) return;
+    context.go('/auth');
   }
 
   Future<bool> _showAdminPasswordDialog() async {
@@ -91,6 +92,77 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return result ?? false;
   }
 
+  void _showEditProfileModal() {
+    final nameController =
+        TextEditingController(text: _currentUser?.displayName ?? 'مستخدم أشيائي');
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+          top: 24,
+          left: 24,
+          right: 24,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'تعديل الملف الشخصي',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 24),
+            TextField(
+              controller: nameController,
+              decoration: InputDecoration(
+                labelText: 'الاسم',
+                filled: true,
+                fillColor:
+                    Theme.of(context).colorScheme.surfaceContainerHighest,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: () async {
+                final newName = nameController.text.trim();
+                if (newName.isNotEmpty) {
+                  await _currentUser?.updateDisplayName(newName);
+                  await FirebaseFirestore.instance
+                      .collection('users')
+                      .doc(_currentUser?.uid)
+                      .set({'displayName': newName}, SetOptions(merge: true));
+                  if (!mounted) return;
+                  Navigator.pop(context);
+                  setState(() {});
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                ),
+              ),
+              child: const Text('حفظ التغييرات'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -111,10 +183,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           padding: const EdgeInsetsDirectional.all(16),
           children: [
             _HeaderCard(
-              userName: widget.userName,
-              email: widget.email,
+              userName: _currentUser?.displayName ?? 'مستخدم أشيائي',
+              email: _currentUser?.email ?? _currentUser?.phoneNumber ?? 'لا يوجد بريد إلكتروني أو هاتف',
               primary: primary,
               onLogoTap: _onLogoTap,
+              onEditPressed: _showEditProfileModal,
             ),
             const SizedBox(height: 16),
             const _SectionTitle(title: 'الإعدادات'),
@@ -122,11 +195,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const _SettingsList(),
             const SizedBox(height: 20),
             StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-              stream: FirebaseAuth.instance.currentUser == null
+              stream: _currentUser == null
                   ? null
                   : FirebaseFirestore.instance
                       .collection('users')
-                      .doc(FirebaseAuth.instance.currentUser!.uid)
+                      .doc(_currentUser!.uid)
                       .snapshots(),
               builder: (context, snapshot) {
                 final isAdmin = snapshot.data?.data()?['isAdmin'] == true;
@@ -142,7 +215,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             _DangerButton(
               text: 'تسجيل الخروج',
-              onPressed: () {},
+              onPressed: _signOut,
             ),
           ],
         ),
@@ -156,12 +229,14 @@ class _HeaderCard extends StatelessWidget {
   final String email;
   final Color primary;
   final VoidCallback onLogoTap;
+  final VoidCallback onEditPressed;
 
   const _HeaderCard({
     required this.userName,
     required this.email,
     required this.primary,
     required this.onLogoTap,
+    required this.onEditPressed,
   });
 
   @override
@@ -222,7 +297,7 @@ class _HeaderCard extends StatelessWidget {
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: OutlinedButton.icon(
-                      onPressed: () {},
+                      onPressed: onEditPressed,
                       icon: const Icon(Icons.edit_outlined),
                       label: const Text('تعديل الملف'),
                       style: OutlinedButton.styleFrom(
@@ -266,6 +341,15 @@ class _SectionTitle extends StatelessWidget {
 class _SettingsList extends StatelessWidget {
   const _SettingsList();
 
+  void _showPlaceholder(BuildContext context, String title) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('قسم $title سيكون متاحاً قريباً'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -274,25 +358,25 @@ class _SettingsList extends StatelessWidget {
           icon: Icons.language_outlined,
           title: 'اللغة',
           subtitle: 'العربية (RTL)',
-          onTap: () {},
+          onTap: () => _showPlaceholder(context, 'اللغة'),
         ),
         _SettingTile(
           icon: Icons.notifications_none_outlined,
           title: 'الإشعارات',
           subtitle: 'حسب تفضيلاتك',
-          onTap: () {},
+          onTap: () => _showPlaceholder(context, 'الإشعارات'),
         ),
         _SettingTile(
           icon: Icons.privacy_tip_outlined,
           title: 'الخصوصية',
           subtitle: 'إعدادات التحكم',
-          onTap: () {},
+          onTap: () => _showPlaceholder(context, 'الخصوصية'),
         ),
         _SettingTile(
           icon: Icons.help_outline_rounded,
           title: 'المساعدة والدعم',
           subtitle: 'مركز المساعدة',
-          onTap: () {},
+          onTap: () => _showPlaceholder(context, 'المساعدة والدعم'),
         ),
       ],
     );
@@ -384,17 +468,33 @@ class _DangerButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: ElevatedButton.icon(
-        onPressed: onPressed,
-        icon: const Icon(Icons.logout_rounded),
-        label: Text(text),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Theme.of(context).colorScheme.errorContainer,
-          foregroundColor: Theme.of(context).colorScheme.onErrorContainer,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.redAccent.withOpacity(0.25),
+              blurRadius: 15,
+              spreadRadius: 1,
+            ),
+          ],
+        ),
+        child: ElevatedButton.icon(
+          onPressed: onPressed,
+          icon: const Icon(Icons.logout_rounded),
+          label: Text(
+            text,
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
-          padding: const EdgeInsets.symmetric(vertical: 14),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.redAccent.withOpacity(0.9),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            elevation: 0,
+          ),
         ),
       ),
     );

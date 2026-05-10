@@ -1,3 +1,3 @@
 @echo off
-flutter run -d chrome --web-port 65514 --web-renderer canvaskit
+flutter run -d chrome --web-hostname localhost --web-port 5000
 pause

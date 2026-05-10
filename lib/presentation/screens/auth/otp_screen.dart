@@ -36,6 +36,7 @@ class _OtpScreenState extends State<OtpScreen> {
   int _secondsLeft = _resendSeconds;
   Timer? _timer;
   bool _isLoading = false;
+  dynamic _confirmationResult; // Captured from AuthCodeSent state
 
   @override
   void initState() {
@@ -100,6 +101,7 @@ class _OtpScreenState extends State<OtpScreen> {
     context.read<AuthCubit>().verifyOTP(
           verificationId: widget.verificationId,
           code: _otpCode,
+          confirmationResult: _confirmationResult,
         );
   }
 
@@ -123,7 +125,20 @@ class _OtpScreenState extends State<OtpScreen> {
           setState(() => _isLoading = false);
         }
 
-        if (state is AuthSuccess) {
+        if (state is AuthCodeSent) {
+          _confirmationResult = state.confirmationResult;
+          _startTimer();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'تم إرسال كود التحقق',
+                style: GoogleFonts.cairo(),
+              ),
+              backgroundColor: AppColors.success,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        } else if (state is AuthSuccess) {
           // الانتقال للرئيسية بعد النجاح
           context.go('/');
         } else if (state is AuthError) {
@@ -135,19 +150,6 @@ class _OtpScreenState extends State<OtpScreen> {
                 textDirection: TextDirection.rtl,
               ),
               backgroundColor: AppColors.error,
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        } else if (state is AuthCodeSent) {
-          // أُعيد الإرسال
-          _startTimer();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'تم إعادة إرسال الكود',
-                style: GoogleFonts.cairo(),
-              ),
-              backgroundColor: AppColors.success,
               behavior: SnackBarBehavior.floating,
             ),
           );

@@ -1,7 +1,44 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
-class SearchScreen extends StatelessWidget {
+class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
+
+  @override
+  State<SearchScreen> createState() => _SearchScreenState();
+}
+
+class _SearchScreenState extends State<SearchScreen> {
+  bool _isAnalyzing = false;
+  final ImagePicker _picker = ImagePicker();
+
+  Future<void> _pickImage() async {
+    try {
+      final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+      if (image != null) {
+        setState(() => _isAnalyzing = true);
+        
+        // محاكاة تحليل الصورة لمدة 2 ثانية
+        await Future.delayed(const Duration(seconds: 2));
+        
+        if (mounted) {
+          setState(() => _isAnalyzing = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('تم تحليل الصورة بنجاح (تجريبي)'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('حدث خطأ أثناء اختيار الصورة')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,39 +51,67 @@ class SearchScreen extends StatelessWidget {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _SearchBar(
-                onSearchChanged: (_) {},
-                onCameraPressed: () {},
-                initialQuery: '',
-              ),
-              const SizedBox(height: 16),
-              const _SectionTitle(title: 'قد يعجبك'),
-              const SizedBox(height: 10),
-              const _InterestChips(
-                items: [
-                  'إلكترونيات',
-                  'ملابس',
-                  'أثاث',
-                  'سيارات',
-                  'هواتف',
-                  'عقارات',
+        child: Stack(
+          children: [
+            SingleChildScrollView(
+              padding: const EdgeInsetsDirectional.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _SearchBar(
+                    onSearchChanged: (_) {},
+                    onCameraPressed: _pickImage,
+                    initialQuery: '',
+                  ),
+                  const SizedBox(height: 16),
+                  const _SectionTitle(title: 'قد يعجبك'),
+                  const SizedBox(height: 10),
+                  const _InterestChips(
+                    items: [
+                      'إلكترونيات',
+                      'ملابس',
+                      'أثاث',
+                      'سيارات',
+                      'هواتف',
+                      'عقارات',
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  const _SectionTitle(title: 'تصفية أساسية'),
+                  const SizedBox(height: 10),
+                  _BasicFilters(),
+                  const SizedBox(height: 18),
+                  const _SectionTitle(title: 'نتائج البحث'),
+                  const SizedBox(height: 10),
+                  _ResultsPlaceholders(),
                 ],
               ),
-              const SizedBox(height: 18),
-              const _SectionTitle(title: 'تصفية أساسية'),
-              const SizedBox(height: 10),
-              _BasicFilters(),
-              const SizedBox(height: 18),
-              const _SectionTitle(title: 'نتائج البحث'),
-              const SizedBox(height: 10),
-              _ResultsPlaceholders(),
-            ],
-          ),
+            ),
+            if (_isAnalyzing)
+              Container(
+                color: Colors.black.withOpacity(0.3),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(color: Colors.orange),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.black87,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          'جاري تحليل الصورة للبحث...',
+                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
